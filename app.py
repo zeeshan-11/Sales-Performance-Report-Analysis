@@ -118,17 +118,17 @@ def build_theme_css(dark: bool) -> str:
             "focus_ring": "0 0 0 3px rgba(99, 102, 241, 0.30)",
             "tab_active_bg": "rgba(99, 102, 241, 0.14)",
             "scroll_thumb": "#334155",
-            "info_bg": "rgba(56, 189, 248, 0.14)",
-            "info_border": "rgba(56, 189, 248, 0.42)",
+            "info_bg": "#0d2538",
+            "info_border": "#0284c7",
             "info_text": "#e0f2fe",
-            "ok_bg": "rgba(16, 185, 129, 0.14)",
-            "ok_border": "rgba(16, 185, 129, 0.42)",
+            "ok_bg": "#0c2a22",
+            "ok_border": "#059669",
             "ok_text": "#d1fae5",
-            "warn_bg": "rgba(245, 158, 11, 0.15)",
-            "warn_border": "rgba(245, 158, 11, 0.44)",
+            "warn_bg": "#2e210a",
+            "warn_border": "#d97706",
             "warn_text": "#fef3c7",
-            "err_bg": "rgba(244, 63, 94, 0.15)",
-            "err_border": "rgba(244, 63, 94, 0.44)",
+            "err_bg": "#30131d",
+            "err_border": "#e11d48",
             "err_text": "#ffe4e6",
             "df_filter": "invert(0.92) hue-rotate(180deg) saturate(0.85)",
         }
@@ -337,83 +337,144 @@ def build_theme_css(dark: bool) -> str:
     color: {v['text_soft']} !important;
   }}
 
-  /* Alerts (st.info / st.success / st.warning / st.error) — fixes white bar bug */
+  /* Alerts (st.info / st.success / st.warning / st.error) — opaque single-box fix */
   [data-testid="stAlert"] {{
     border-radius: 13px !important;
-    border-width: 1px !important;
-    border-style: solid !important;
-    box-shadow: {v['shadow']};
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
   }}
-  [data-testid="stAlert"] [data-testid="stAlertContentInfo"],
-  [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) {{
+  /* Reset EVERY intermediate Streamlit / BaseWeb alert wrapper so no white outer box bleeds through */
+  [data-testid="stAlert"] > div,
+  [data-testid="stAlert"] [data-testid="stAlertContainer"],
+  [data-testid="stAlert"] [data-testid="stNotification"],
+  [data-testid="stAlert"] div[role="alert"],
+  [data-testid="stAlert"] div[data-baseweb="notification"],
+  [data-testid="stAlertContentInfo"],
+  [data-testid="stAlertContentSuccess"],
+  [data-testid="stAlertContentWarning"],
+  [data-testid="stAlertContentError"] {{
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }}
+  [data-testid="stAlert"] [data-testid="stAlertContainer"],
+  [data-testid="stAlert"] div[role="alert"],
+  [data-testid="stAlert"] div[data-baseweb="notification"] {{
+    border-radius: 13px !important;
+  }}
+  /* Info (st.info) */
+  [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]),
+  [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) > div,
+  [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) div[role="alert"],
+  [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) [data-testid="stAlertContainer"],
+  [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) div[data-baseweb="notification"] {{
     background: {v['info_bg']} !important;
-    border-color: {v['info_border']} !important;
+    background-color: {v['info_bg']} !important;
+  }}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) {{
+    border: 1px solid {v['info_border']} !important;
     border-left: 4px solid {'#38bdf8' if dark else '#0284c7'} !important;
-    color: {v['info_text']} !important;
+    box-shadow: {v['shadow']} !important;
   }}
   [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) p,
   [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) div,
   [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) span,
+  [data-testid="stAlertContentInfo"],
   [data-testid="stAlertContentInfo"] p,
   [data-testid="stAlertContentInfo"] svg {{
     color: {v['info_text']} !important;
     fill: {v['info_text']} !important;
+    -webkit-text-fill-color: {v['info_text']} !important;
   }}
-  [data-testid="stAlert"] [data-testid="stAlertContentSuccess"],
-  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {{
+  /* Success (st.success) */
+  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]),
+  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) > div,
+  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) div[role="alert"],
+  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) [data-testid="stAlertContainer"],
+  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) div[data-baseweb="notification"] {{
     background: {v['ok_bg']} !important;
-    border-color: {v['ok_border']} !important;
+    background-color: {v['ok_bg']} !important;
+  }}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {{
+    border: 1px solid {v['ok_border']} !important;
     border-left: 4px solid {'#34d399' if dark else '#059669'} !important;
-    color: {v['ok_text']} !important;
+    box-shadow: {v['shadow']} !important;
   }}
   [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) p,
   [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) div,
   [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) span,
+  [data-testid="stAlertContentSuccess"],
   [data-testid="stAlertContentSuccess"] p,
   [data-testid="stAlertContentSuccess"] svg {{
     color: {v['ok_text']} !important;
     fill: {v['ok_text']} !important;
+    -webkit-text-fill-color: {v['ok_text']} !important;
   }}
-  [data-testid="stAlert"] [data-testid="stAlertContentWarning"],
-  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) {{
+  /* Warning (st.warning) */
+  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]),
+  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) > div,
+  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) div[role="alert"],
+  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) [data-testid="stAlertContainer"],
+  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) div[data-baseweb="notification"] {{
     background: {v['warn_bg']} !important;
-    border-color: {v['warn_border']} !important;
+    background-color: {v['warn_bg']} !important;
+  }}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) {{
+    border: 1px solid {v['warn_border']} !important;
     border-left: 4px solid {'#f59e0b' if dark else '#d97706'} !important;
-    color: {v['warn_text']} !important;
+    box-shadow: {v['shadow']} !important;
   }}
   [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) p,
   [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) div,
   [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) span,
+  [data-testid="stAlertContentWarning"],
   [data-testid="stAlertContentWarning"] p,
   [data-testid="stAlertContentWarning"] svg {{
     color: {v['warn_text']} !important;
     fill: {v['warn_text']} !important;
+    -webkit-text-fill-color: {v['warn_text']} !important;
   }}
-  [data-testid="stAlert"] [data-testid="stAlertContentError"],
-  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) {{
+  /* Error (st.error) */
+  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]),
+  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) > div,
+  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) div[role="alert"],
+  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) [data-testid="stAlertContainer"],
+  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) div[data-baseweb="notification"] {{
     background: {v['err_bg']} !important;
-    border-color: {v['err_border']} !important;
+    background-color: {v['err_bg']} !important;
+  }}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) {{
+    border: 1px solid {v['err_border']} !important;
     border-left: 4px solid {'#fb7185' if dark else '#e11d48'} !important;
-    color: {v['err_text']} !important;
+    box-shadow: {v['shadow']} !important;
   }}
   [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) p,
   [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) div,
   [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) span,
+  [data-testid="stAlertContentError"],
   [data-testid="stAlertContentError"] p,
   [data-testid="stAlertContentError"] svg {{
     color: {v['err_text']} !important;
     fill: {v['err_text']} !important;
+    -webkit-text-fill-color: {v['err_text']} !important;
   }}
-  /* Fallback for older BaseWeb alert container markup */
-  div[data-baseweb="notification"] {{
+  /* Direct fallback for standalone BaseWeb / role="alert" containers */
+  div[data-baseweb="notification"],
+  div[role="alert"],
+  [data-testid="stAlertContainer"] {{
     background: {v['info_bg']} !important;
-    border: 1px solid {v['info_border']} !important;
-    border-radius: 13px !important;
+    background-color: {v['info_bg']} !important;
     color: {v['info_text']} !important;
+    border-radius: 13px !important;
   }}
   div[data-baseweb="notification"] p,
-  div[data-baseweb="notification"] div {{
+  div[role="alert"] p,
+  [data-testid="stAlertContainer"] p {{
     color: {v['info_text']} !important;
+    -webkit-text-fill-color: {v['info_text']} !important;
   }}
 
   /* All Input Wrappers (fixes white borders, white date box, white password box) */
@@ -553,10 +614,17 @@ def build_theme_css(dark: bool) -> str:
     color: {v['text']} !important;
   }}
 
-  /* Radio & Checkbox crisp contrast */
+  /* Radio & Checkbox crisp contrast (dark-friendly unchecked checkbox box) */
   [data-testid="stRadio"] div[role="radiogroup"] label div:first-child {{
     background-color: {v['surface_2']} !important;
     border-color: {v['border_strong']} !important;
+  }}
+  [data-testid="stCheckbox"] label[data-baseweb="checkbox"]:not(:has(input:checked)) > span:first-of-type,
+  [data-testid="stCheckbox"] label[data-baseweb="checkbox"] input:not(:checked) + span,
+  [data-testid="stCheckbox"] label[data-baseweb="checkbox"] input:not(:checked) ~ span:first-of-type {{
+    background-color: {v['surface_2']} !important;
+    border: 1.5px solid {v['border_strong']} !important;
+    border-radius: 5px !important;
   }}
   [data-testid="stRadio"] label span,
   [data-testid="stRadio"] label p,
