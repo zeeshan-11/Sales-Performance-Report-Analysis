@@ -289,12 +289,13 @@ def generate_receipt_html(
         )
 
     due = float(sale.get("due_amount") or 0)
-    due_color = "#b91c1c" if due > 0.01 else "#374151"
+    due_color = "#e11d48" if due > 0.01 else "#059669"
+    due_bg = "#ffe4e6" if due > 0.01 else "#d1fae5"
     due_label = "Balance Due (Udhar)" if due > 0.01 else "Payment Status"
     due_value = format_inr(due, 2) if due > 0.01 else "PAID"
     watermark = (
-        "<div style='color:#dc2626;border:2px solid #dc2626;display:inline-block;"
-        "padding:4px 12px;font-weight:700;margin-bottom:10px;'>CANCELLED</div>"
+        "<div style='color:#e11d48;border:2px solid #e11d48;border-radius:6px;display:inline-block;"
+        "padding:4px 12px;font-weight:800;letter-spacing:0.06em;margin-bottom:10px;'>CANCELLED</div>"
         if is_cancelled
         else ""
     )
@@ -302,7 +303,7 @@ def generate_receipt_html(
     hsn_th = "<th>HSN</th>" if is_gst else ""
     gst_th = "<th style='text-align:right'>GST</th>" if is_gst else ""
     gstin_line = f"<div><strong>GSTIN:</strong> {gstin}</div>" if (is_gst and gstin) else ""
-    upi_line = f"<div style='margin-top:8px;font-size:13px;'><strong>Pay via UPI:</strong> {upi_id}</div>" if upi_id else ""
+    upi_line = f"<div style='margin-top:12px;padding:10px 14px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;font-size:13px;color:#312e81;'><strong>Pay via UPI (GPay / PhonePe / Paytm):</strong> {upi_id}</div>" if upi_id else ""
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -311,20 +312,22 @@ def generate_receipt_html(
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>{esc(str(sale.get('invoice_no', 'Invoice')))}</title>
 <style>
-  body {{ font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:16px; }}
-  .invoice {{ max-width:740px; margin:0 auto; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:24px; box-shadow:0 2px 8px rgba(15,23,42,0.06); }}
-  .header {{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; border-bottom:3px solid #6b7280; padding-bottom:14px; margin-bottom:16px; }}
-  .shop-name {{ font-size:22px; font-weight:800; color:#1f2937; margin:0 0 4px; }}
-  .badge {{ background:#e5e7eb; color:#374151; border:1px solid #d1d5db; font-weight:700; font-size:12px; padding:4px 10px; border-radius:99px; display:inline-block; }}
-  .meta {{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; background:#f8fafc; padding:12px; border-radius:8px; font-size:13px; margin-bottom:16px; }}
+  body {{ font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:#f4f6fb; color:#0f172a; margin:0; padding:18px; font-variant-numeric: tabular-nums; }}
+  .invoice {{ max-width:740px; margin:0 auto; background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:26px; box-shadow:0 8px 28px rgba(15,23,42,0.07); }}
+  .header {{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; border-bottom:3px solid #4f46e5; padding-bottom:16px; margin-bottom:18px; }}
+  .shop-name {{ font-size:23px; font-weight:800; color:#1e1b4b; margin:0 0 4px; letter-spacing:-0.02em; }}
+  .badge {{ background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; font-weight:700; font-size:11.5px; padding:4px 12px; border-radius:99px; display:inline-block; letter-spacing:0.04em; }}
+  .meta {{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; background:#f8fafc; border:1px solid #e2e8f0; padding:14px 16px; border-radius:10px; font-size:13px; margin-bottom:18px; }}
+  .status-pill {{ display:inline-block; margin-top:4px; background:{due_bg}; color:{due_color}; padding:2px 10px; border-radius:99px; font-size:11.5px; font-weight:800; }}
   table {{ width:100%; border-collapse:collapse; font-size:13px; }}
-  th {{ background:#f1f5f9; color:#334155; text-align:left; padding:9px 8px; border-bottom:1px solid #cbd5e1; }}
-  td {{ padding:9px 8px; border-bottom:1px solid #e2e8f0; vertical-align:top; }}
-  .totals {{ width:100%; max-width:300px; margin-left:auto; margin-top:14px; }}
+  th {{ background:#eef2ff; color:#312e81; text-align:left; padding:10px 8px; border-bottom:2px solid #c7d2fe; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; }}
+  td {{ padding:10px 8px; border-bottom:1px solid #e2e8f0; vertical-align:top; }}
+  tbody tr:hover {{ background:#f8fafc; }}
+  .totals {{ width:100%; max-width:320px; margin-left:auto; margin-top:16px; }}
   .totals td {{ border:none; padding:5px 8px; font-size:14px; }}
-  .grand td {{ border-top:2px solid #0f172a; font-size:17px; font-weight:800; padding-top:8px; }}
+  .grand td {{ border-top:2px solid #312e81; color:#1e1b4b; font-size:17.5px; font-weight:800; padding-top:10px; }}
   .footer {{ margin-top:24px; padding-top:12px; border-top:1px dashed #cbd5e1; font-size:12px; color:#64748b; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
-  .print-btn {{ background:linear-gradient(135deg,#6b7280 0%,#4b5563 100%); color:#ffffff; border:1px solid #4b5563; padding:10px 18px; border-radius:8px; font-weight:700; cursor:pointer; margin-bottom:12px; }}
+  .print-btn {{ background:linear-gradient(135deg,#6366f1 0%,#4f46e5 55%,#3730a3 100%); color:#ffffff; border:none; padding:10px 20px; border-radius:10px; font-weight:700; cursor:pointer; margin-bottom:12px; box-shadow:0 4px 12px rgba(79,70,229,0.28); }}
   @media print {{ body {{ background:#fff; padding:0; }} .invoice {{ border:none; box-shadow:none; }} .print-btn {{ display:none; }} }}
 </style>
 </head>
@@ -356,7 +359,7 @@ def generate_receipt_html(
     <div style="text-align:right;">
       <div style="color:#64748b;font-size:11px;text-transform:uppercase;font-weight:700;">Payment</div>
       <div style="font-weight:700;">{esc(str(sale.get('payment_mode', 'Cash')))}</div>
-      <div style="color:{due_color};font-weight:700;">{due_label}: {due_value}</div>
+      <div class="status-pill">{due_label}: {due_value}</div>
     </div>
   </div>
   <table>

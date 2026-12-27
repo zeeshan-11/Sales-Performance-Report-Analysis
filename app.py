@@ -69,81 +69,113 @@ allow_neg_stock = settings.get("allow_negative_stock", "0") == "1"
 
 
 def build_theme_css(dark: bool) -> str:
-    """Return full Light/Dark CSS theme + premium sidebar styling."""
+    """Return full Light/Dark Indigo Slate fintech CSS theme + premium sidebar styling."""
     if dark:
         v = {
-            "app_bg": "#1f2329",
-            "header_bg": "rgba(31, 35, 41, 0.92)",
-            "surface": "#2a2f37",
-            "surface_2": "#343a44",
-            "surface_hover": "#404754",
-            "border": "#454c57",
-            "text": "#f3f4f6",
-            "text_soft": "#d1d5db",
-            "muted": "#9ca3af",
-            "accent": "#9ca3af",
-            "accent_2": "#6b7280",
-            "accent_glow": "rgba(156, 163, 175, 0.22)",
-            "sb_bg": "linear-gradient(180deg, #252a32 0%, #1c2026 100%)",
-            "sb_card": "linear-gradient(135deg, #4b5563 0%, #374151 60%, #2d333b 100%)",
-            "sb_card_border": "1px solid #6b7280",
-            "sb_card_text": "#f9fafb",
-            "sb_card_sub": "rgba(243, 244, 246, 0.80)",
-            "sb_icon_bg": "rgba(255, 255, 255, 0.16)",
-            "sb_badge_bg": "rgba(255, 255, 255, 0.16)",
-            "sb_pill_bg": "#323842",
-            "sb_pill_border": "#454c57",
-            "banner_bg": "#343a44",
-            "banner_border": "#6b7280",
-            "banner_text": "#e5e7eb",
-            "shadow": "0 4px 18px rgba(0, 0, 0, 0.30)",
-            "sale_box_bg": "#323842",
-            "sale_box_border": "#6b7280",
-            "sale_box_text": "#f3f4f6",
-            "pur_box_bg": "#2e333c",
-            "pur_box_border": "#6b7280",
-            "pur_box_text": "#e5e7eb",
+            "app_bg": "radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 42%), radial-gradient(circle at 92% 10%, rgba(16, 185, 129, 0.08) 0%, transparent 38%), #0b1120",
+            "app_bg_solid": "#0b1120",
+            "header_bg": "rgba(11, 17, 32, 0.85)",
+            "surface": "#111827",
+            "surface_2": "#1b2538",
+            "surface_hover": "#24324a",
+            "border": "#243047",
+            "border_strong": "#334155",
+            "text": "#f1f5f9",
+            "text_soft": "#cbd5e1",
+            "muted": "#94a3b8",
+            "accent": "#6366f1",
+            "accent_2": "#4f46e5",
+            "accent_soft": "rgba(99, 102, 241, 0.16)",
+            "accent_glow": "rgba(99, 102, 241, 0.34)",
+            "btn_grad": "linear-gradient(135deg, #6366f1 0%, #4f46e5 60%, #4338ca 100%)",
+            "btn_grad_hover": "linear-gradient(135deg, #818cf8 0%, #6366f1 60%, #4f46e5 100%)",
+            "btn_border": "#6366f1",
+            "sb_bg": "linear-gradient(180deg, #0f172a 0%, #090e1a 100%)",
+            "sb_card": "radial-gradient(circle at 90% 15%, rgba(129, 140, 248, 0.35) 0%, transparent 50%), linear-gradient(135deg, #312e81 0%, #1e1b4b 58%, #0f172a 100%)",
+            "sb_card_border": "1px solid rgba(129, 140, 248, 0.32)",
+            "sb_card_text": "#f8fafc",
+            "sb_card_sub": "rgba(224, 231, 255, 0.80)",
+            "sb_icon_bg": "rgba(255, 255, 255, 0.14)",
+            "sb_badge_bg": "rgba(255, 255, 255, 0.13)",
+            "sb_pill_bg": "rgba(23, 33, 52, 0.85)",
+            "sb_pill_border": "#243047",
+            "hero_bg": "radial-gradient(circle at 92% 20%, rgba(16, 185, 129, 0.18) 0%, transparent 40%), linear-gradient(125deg, #1e1b4b 0%, #172554 55%, #0f172a 100%)",
+            "hero_border": "1px solid rgba(99, 102, 241, 0.35)",
+            "hero_text": "#f8fafc",
+            "hero_sub": "#c7d2fe",
+            "banner_bg": "rgba(79, 70, 229, 0.14)",
+            "banner_border": "rgba(99, 102, 241, 0.35)",
+            "banner_text": "#c7d2fe",
+            "shadow": "0 8px 26px rgba(0, 0, 0, 0.35)",
+            "shadow_hover": "0 14px 34px rgba(0, 0, 0, 0.48)",
+            "chart_card_bg": "rgba(17, 24, 39, 0.72)",
+            "sale_box_bg": "linear-gradient(145deg, rgba(16, 185, 129, 0.12) 0%, rgba(17, 24, 39, 0.96) 100%)",
+            "sale_box_border": "rgba(16, 185, 129, 0.42)",
+            "sale_box_text": "#34d399",
+            "pur_box_bg": "linear-gradient(145deg, rgba(56, 189, 248, 0.12) 0%, rgba(17, 24, 39, 0.96) 100%)",
+            "pur_box_border": "rgba(56, 189, 248, 0.40)",
+            "pur_box_text": "#38bdf8",
+            "focus_ring": "0 0 0 3px rgba(99, 102, 241, 0.30)",
+            "tab_active_bg": "rgba(99, 102, 241, 0.14)",
+            "scroll_thumb": "#334155",
         }
     else:
         v = {
-            "app_bg": "#f1f3f5",
-            "header_bg": "rgba(241, 243, 245, 0.92)",
+            "app_bg": "radial-gradient(circle at 8% 0%, rgba(79, 70, 229, 0.06) 0%, transparent 40%), radial-gradient(circle at 95% 6%, rgba(16, 185, 129, 0.05) 0%, transparent 36%), #f4f6fb",
+            "app_bg_solid": "#f4f6fb",
+            "header_bg": "rgba(244, 246, 251, 0.86)",
             "surface": "#ffffff",
-            "surface_2": "#f3f4f6",
-            "surface_hover": "#e5e7eb",
-            "border": "#d8dce2",
-            "text": "#1f2937",
-            "text_soft": "#4b5563",
-            "muted": "#6b7280",
-            "accent": "#4b5563",
-            "accent_2": "#374151",
-            "accent_glow": "rgba(75, 85, 99, 0.22)",
-            "sb_bg": "linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%)",
-            "sb_card": "linear-gradient(135deg, #6b7280 0%, #4b5563 60%, #374151 100%)",
-            "sb_card_border": "1px solid #4b5563",
+            "surface_2": "#f8fafc",
+            "surface_hover": "#eef2ff",
+            "border": "#e2e8f0",
+            "border_strong": "#cbd5e1",
+            "text": "#0f172a",
+            "text_soft": "#334155",
+            "muted": "#64748b",
+            "accent": "#4f46e5",
+            "accent_2": "#3730a3",
+            "accent_soft": "#eef2ff",
+            "accent_glow": "rgba(79, 70, 229, 0.22)",
+            "btn_grad": "linear-gradient(135deg, #6366f1 0%, #4f46e5 55%, #3730a3 100%)",
+            "btn_grad_hover": "linear-gradient(135deg, #4f46e5 0%, #4338ca 60%, #312e81 100%)",
+            "btn_border": "#4338ca",
+            "sb_bg": "linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)",
+            "sb_card": "radial-gradient(circle at 90% 15%, rgba(165, 180, 252, 0.35) 0%, transparent 52%), linear-gradient(135deg, #4338ca 0%, #312e81 60%, #1e1b4b 100%)",
+            "sb_card_border": "1px solid #3730a3",
             "sb_card_text": "#ffffff",
-            "sb_card_sub": "rgba(255, 255, 255, 0.85)",
-            "sb_icon_bg": "rgba(255, 255, 255, 0.20)",
-            "sb_badge_bg": "rgba(255, 255, 255, 0.20)",
+            "sb_card_sub": "rgba(224, 231, 255, 0.86)",
+            "sb_icon_bg": "rgba(255, 255, 255, 0.16)",
+            "sb_badge_bg": "rgba(255, 255, 255, 0.16)",
             "sb_pill_bg": "#ffffff",
-            "sb_pill_border": "#d8dce2",
-            "banner_bg": "#e5e7eb",
-            "banner_border": "#9ca3af",
-            "banner_text": "#1f2937",
-            "shadow": "0 4px 16px rgba(31, 41, 55, 0.06)",
-            "sale_box_bg": "#f3f4f6",
-            "sale_box_border": "#9ca3af",
-            "sale_box_text": "#1f2937",
-            "pur_box_bg": "#f8f9fa",
-            "pur_box_border": "#adb5bd",
-            "pur_box_text": "#374151",
+            "sb_pill_border": "#e2e8f0",
+            "hero_bg": "radial-gradient(circle at 92% 18%, rgba(56, 189, 248, 0.22) 0%, transparent 42%), linear-gradient(125deg, #312e81 0%, #3730a3 52%, #1e1b4b 100%)",
+            "hero_border": "1px solid #3730a3",
+            "hero_text": "#ffffff",
+            "hero_sub": "#e0e7ff",
+            "banner_bg": "#eef2ff",
+            "banner_border": "#c7d2fe",
+            "banner_text": "#312e81",
+            "shadow": "0 4px 18px rgba(15, 23, 42, 0.055)",
+            "shadow_hover": "0 12px 28px rgba(79, 70, 229, 0.13)",
+            "chart_card_bg": "#ffffff",
+            "sale_box_bg": "linear-gradient(145deg, #ecfdf5 0%, #ffffff 100%)",
+            "sale_box_border": "#6ee7b7",
+            "sale_box_text": "#047857",
+            "pur_box_bg": "linear-gradient(145deg, #f0f9ff 0%, #ffffff 100%)",
+            "pur_box_border": "#7dd3fc",
+            "pur_box_text": "#0369a1",
+            "focus_ring": "0 0 0 3px rgba(79, 70, 229, 0.18)",
+            "tab_active_bg": "#eef2ff",
+            "scroll_thumb": "#cbd5e1",
         }
 
     return f"""
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
   :root {{
     color-scheme: {'dark' if dark else 'light'};
-    --vd-bg: {v['app_bg']};
+    --vd-bg: {v['app_bg_solid']};
     --vd-surface: {v['surface']};
     --vd-surface-2: {v['surface_2']};
     --vd-border: {v['border']};
@@ -154,16 +186,37 @@ def build_theme_css(dark: bool) -> str:
     --vd-shadow: {v['shadow']};
   }}
 
-  /* ── Main Canvas & Header ── */
+  html, body, [class*="css"] {{
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+  }}
+
+  /* ── Smooth Custom Scrollbar ── */
+  ::-webkit-scrollbar {{ width: 8px; height: 8px; }}
+  ::-webkit-scrollbar-track {{ background: transparent; }}
+  ::-webkit-scrollbar-thumb {{ background: {v['scroll_thumb']}; border-radius: 99px; }}
+
+  /* ── Main Canvas & Frosted Header ── */
   .stApp, [data-testid="stAppViewContainer"] {{
     background: {v['app_bg']} !important;
     color: {v['text']} !important;
   }}
   [data-testid="stHeader"] {{
     background: {v['header_bg']} !important;
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid {v['border']};
   }}
-  .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
+  .stApp h1 {{
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    color: {v['text']} !important;
+  }}
+  .stApp h2, .stApp h3 {{
+    font-weight: 700 !important;
+    letter-spacing: -0.015em !important;
+    color: {v['text']} !important;
+  }}
+  .stApp h4, .stApp h5, .stApp h6,
   .stApp p, .stApp label, .stApp li, .stApp span,
   [data-testid="stMarkdownContainer"],
   [data-testid="stWidgetLabel"] label p {{
@@ -174,6 +227,52 @@ def build_theme_css(dark: bool) -> str:
   }}
   hr {{
     border-color: {v['border']} !important;
+    opacity: 0.75;
+  }}
+
+  /* ── Hero Welcome Banner (Home) ── */
+  .hero-banner {{
+    background: {v['hero_bg']};
+    border: {v['hero_border']};
+    border-radius: 20px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    box-shadow: {v['shadow']};
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }}
+  .hero-title {{
+    font-size: 26px;
+    font-weight: 800;
+    color: {v['hero_text']} !important;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin: 0;
+  }}
+  .hero-sub {{
+    font-size: 13.5px;
+    color: {v['hero_sub']} !important;
+    margin-top: 5px;
+    font-weight: 500;
+  }}
+  .hero-pills {{
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }}
+  .hero-pill {{
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+    color: #ffffff !important;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 99px;
+    letter-spacing: 0.015em;
   }}
 
   /* ── Inputs, Selectboxes, Forms, Expanders & Tabs ── */
@@ -181,11 +280,13 @@ def build_theme_css(dark: bool) -> str:
   [data-testid="stExpander"] {{
     background: {v['surface']} !important;
     border: 1px solid {v['border']} !important;
-    border-radius: 14px !important;
+    border-radius: 16px !important;
+    box-shadow: {v['shadow']};
   }}
   [data-testid="stExpander"] summary,
   [data-testid="stExpander"] summary span {{
     color: {v['text']} !important;
+    font-weight: 600 !important;
   }}
   .stTextInput input,
   .stNumberInput input,
@@ -194,13 +295,25 @@ def build_theme_css(dark: bool) -> str:
     background: {v['surface_2']} !important;
     color: {v['text']} !important;
     border: 1px solid {v['border']} !important;
-    border-radius: 10px !important;
+    border-radius: 11px !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  }}
+  .stTextInput input:focus,
+  .stNumberInput input:focus,
+  .stDateInput input:focus,
+  .stTextArea textarea:focus {{
+    border-color: {v['accent']} !important;
+    box-shadow: {v['focus_ring']} !important;
   }}
   div[data-baseweb="select"] > div {{
     background: {v['surface_2']} !important;
     color: {v['text']} !important;
     border: 1px solid {v['border']} !important;
-    border-radius: 10px !important;
+    border-radius: 11px !important;
+  }}
+  div[data-baseweb="select"] > div:focus-within {{
+    border-color: {v['accent']} !important;
+    box-shadow: {v['focus_ring']} !important;
   }}
   div[data-baseweb="select"] span,
   div[data-baseweb="select"] input {{
@@ -210,6 +323,8 @@ def build_theme_css(dark: bool) -> str:
     background: {v['surface']} !important;
     color: {v['text']} !important;
     border: 1px solid {v['border']} !important;
+    border-radius: 12px !important;
+    box-shadow: {v['shadow_hover']} !important;
   }}
   li[role="option"] {{
     color: {v['text']} !important;
@@ -220,90 +335,161 @@ def build_theme_css(dark: bool) -> str:
   [data-testid="stMetric"] {{
     background: {v['surface']};
     border: 1px solid {v['border']};
-    border-radius: 14px;
-    padding: 14px 16px;
+    border-top: 3px solid {v['accent']};
+    border-radius: 16px;
+    padding: 15px 18px;
     box-shadow: {v['shadow']};
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }}
+  [data-testid="stMetric"]:hover {{
+    transform: translateY(-2px);
+    box-shadow: {v['shadow_hover']};
   }}
   [data-testid="stMetricLabel"] p {{
     color: {v['muted']} !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }}
   [data-testid="stMetricValue"] div {{
     color: {v['text']} !important;
     font-weight: 800 !important;
+    font-variant-numeric: tabular-nums;
+  }}
+  [data-testid="stDataFrame"] {{
+    border: 1px solid {v['border']};
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: {v['shadow']};
   }}
   [data-testid="stFileUploader"] section {{
     background: {v['surface_2']} !important;
-    border: 1.5px dashed {v['border']} !important;
-    border-radius: 12px !important;
+    border: 1.5px dashed {v['accent']} !important;
+    border-radius: 14px !important;
+  }}
+  [data-baseweb="tab-list"] {{
+    gap: 6px;
+    border-bottom: 1px solid {v['border']} !important;
   }}
   button[data-baseweb="tab"] {{
     color: {v['muted']} !important;
     font-weight: 600 !important;
+    border-radius: 10px 10px 0 0 !important;
+    padding: 8px 14px !important;
+    transition: all 0.15s ease !important;
+  }}
+  button[data-baseweb="tab"]:hover {{
+    color: {v['accent']} !important;
+    background: {v['tab_active_bg']} !important;
   }}
   button[data-baseweb="tab"][aria-selected="true"] {{
     color: {v['accent']} !important;
+    background: {v['tab_active_bg']} !important;
+    font-weight: 700 !important;
+  }}
+  div[data-baseweb="tab-highlight"] {{
+    background-color: {v['accent']} !important;
+    height: 3px !important;
+    border-radius: 99px !important;
+  }}
+  [data-testid="stPlotlyChart"] {{
+    background: {v['chart_card_bg']};
+    border: 1px solid {v['border']};
+    border-radius: 16px;
+    padding: 8px 10px 4px 10px;
+    box-shadow: {v['shadow']};
   }}
 
-  /* ── Premium Cards & Boxes ── */
+  /* ── Premium KPI Cards & Boxes ── */
   .kpi-card {{
     background: {v['surface']};
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 18px 20px;
     border: 1px solid {v['border']};
     border-left: 5px solid {v['accent']};
     box-shadow: {v['shadow']};
     margin-bottom: 12px;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   }}
   .kpi-card:hover {{
-    transform: translateY(-2px);
-    box-shadow: 0 10px 26px rgba(15, 23, 42, {'0.45' if dark else '0.10'});
+    transform: translateY(-3px);
+    box-shadow: {v['shadow_hover']};
+    border-color: {v['border_strong']};
+  }}
+  .kpi-top {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
   }}
   .kpi-label {{
-    font-size: 11.5px;
-    font-weight: 700;
+    font-size: 11px;
+    font-weight: 800;
     color: {v['muted']};
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
+  }}
+  .kpi-icon-chip {{
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
   }}
   .kpi-value {{
-    font-size: 27px;
+    font-size: 26px;
     font-weight: 800;
     color: {v['text']};
-    margin-top: 6px;
+    margin-top: 8px;
     line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
   }}
   .kpi-sub {{
-    font-size: 12.5px;
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
     color: {v['text_soft']};
-    margin-top: 6px;
+    background: {v['surface_2']};
+    border: 1px solid {v['border']};
+    padding: 3px 9px;
+    border-radius: 99px;
+    margin-top: 10px;
   }}
   .status-banner {{
     background: {v['banner_bg']};
     border: 1px solid {v['banner_border']};
     color: {v['banner_text']};
     padding: 11px 16px;
-    border-radius: 12px;
+    border-radius: 13px;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     margin-bottom: 14px;
   }}
   .section-box {{
     background: {v['surface']};
     border: 1px solid {v['border']};
-    border-radius: 14px;
-    padding: 16px;
+    border-radius: 16px;
+    padding: 18px;
     margin-bottom: 12px;
     color: {v['text']};
+    box-shadow: {v['shadow']};
   }}
   .sale-summary-box {{
     background: {v['sale_box_bg']};
     border: 1.5px solid {v['sale_box_border']};
-    border-radius: 14px;
-    padding: 16px;
+    border-radius: 16px;
+    padding: 18px;
     margin-bottom: 12px;
     color: {v['text']};
+    box-shadow: {v['shadow']};
+    font-variant-numeric: tabular-nums;
   }}
   .sale-summary-box .grand-row {{
     color: {v['sale_box_text']};
@@ -311,21 +497,23 @@ def build_theme_css(dark: bool) -> str:
   .pur-summary-box {{
     background: {v['pur_box_bg']};
     border: 1.5px solid {v['pur_box_border']};
-    border-radius: 14px;
-    padding: 16px;
+    border-radius: 16px;
+    padding: 18px;
     margin-bottom: 12px;
     color: {v['text']};
+    box-shadow: {v['shadow']};
+    font-variant-numeric: tabular-nums;
   }}
   .pur-summary-box .grand-row {{
     color: {v['pur_box_text']};
   }}
 
-  /* ── Buttons ── */
+  /* ── Interactive Buttons ── */
   div.stButton > button,
   div.stDownloadButton > button {{
-    border-radius: 11px !important;
+    border-radius: 12px !important;
     font-weight: 600 !important;
-    transition: all 0.16s ease !important;
+    transition: all 0.17s ease !important;
   }}
   div.stButton > button[kind="primary"],
   div.stButton > button[kind="primary"] p,
@@ -339,21 +527,31 @@ def build_theme_css(dark: bool) -> str:
   div.stButton > button[kind="primary"],
   div.stDownloadButton > button[kind="primary"],
   div.stLinkButton > a[kind="primary"] {{
-    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%) !important;
-    border: 1px solid #4b5563 !important;
-    box-shadow: 0 3px 12px {v['accent_glow']} !important;
+    background: {v['btn_grad']} !important;
+    border: 1px solid {v['btn_border']} !important;
+    box-shadow: 0 4px 14px {v['accent_glow']} !important;
+  }}
+  div.stButton > button[kind="primary"]:hover,
+  div.stDownloadButton > button[kind="primary"]:hover,
+  div.stLinkButton > a[kind="primary"]:hover {{
+    background: {v['btn_grad_hover']} !important;
+    transform: translateY(-1px);
+    box-shadow: 0 7px 20px {v['accent_glow']} !important;
   }}
   div.stButton > button[kind="secondary"] {{
     background: {v['surface']} !important;
     color: {v['text']} !important;
     border: 1px solid {v['border']} !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, {'0.20' if dark else '0.03'});
   }}
   div.stButton > button[kind="secondary"]:hover {{
     background: {v['surface_hover']} !important;
     border-color: {v['accent']} !important;
+    color: {v['accent']} !important;
+    transform: translateY(-1px);
   }}
   div.stFormSubmitButton > button {{
-    border-radius: 11px !important;
+    border-radius: 12px !important;
     font-weight: 700 !important;
   }}
   div.stFormSubmitButton > button[kind="primary"],
@@ -362,11 +560,12 @@ def build_theme_css(dark: bool) -> str:
     color: #ffffff !important;
   }}
   div.stFormSubmitButton > button[kind="primary"] {{
-    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%) !important;
-    border: 1px solid #4b5563 !important;
+    background: {v['btn_grad']} !important;
+    border: 1px solid {v['btn_border']} !important;
+    box-shadow: 0 4px 14px {v['accent_glow']} !important;
   }}
   div.stLinkButton > a {{
-    border-radius: 11px !important;
+    border-radius: 12px !important;
     font-weight: 700 !important;
     text-align: center !important;
   }}
@@ -394,6 +593,7 @@ def build_theme_css(dark: bool) -> str:
     max-width: 100% !important;
     padding-left: 2rem !important;
     padding-right: 2rem !important;
+    padding-top: 2.2rem !important;
     transition: padding 0.2s ease;
   }}
   section[data-testid="stSidebar"] {{
@@ -411,7 +611,7 @@ def build_theme_css(dark: bool) -> str:
     border-radius: 18px;
     padding: 16px 16px 14px 16px;
     color: {v['sb_card_text']} !important;
-    box-shadow: 0 8px 24px {v['accent_glow']};
+    box-shadow: 0 10px 26px {v['accent_glow']};
     margin-bottom: 12px;
   }}
   .sb-brand-row {{
@@ -422,19 +622,21 @@ def build_theme_css(dark: bool) -> str:
   .sb-icon-tile {{
     width: 46px;
     height: 46px;
-    border-radius: 13px;
+    border-radius: 14px;
     background: {v['sb_icon_bg']};
+    border: 1px solid rgba(255, 255, 255, 0.18);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
+    font-size: 23px;
     flex-shrink: 0;
   }}
   .sb-shop-name {{
-    font-size: 18px;
+    font-size: 17.5px;
     font-weight: 800;
     color: {v['sb_card_text']} !important;
     line-height: 1.2;
+    letter-spacing: -0.015em;
     word-break: break-word;
   }}
   .sb-shop-sub {{
@@ -450,10 +652,11 @@ def build_theme_css(dark: bool) -> str:
   }}
   .sb-badge {{
     background: {v['sb_badge_bg']};
+    border: 1px solid rgba(255, 255, 255, 0.16);
     color: {v['sb_card_text']} !important;
     font-size: 11px;
     font-weight: 700;
-    padding: 3px 9px;
+    padding: 3px 10px;
     border-radius: 99px;
     letter-spacing: 0.02em;
   }}
@@ -466,51 +669,53 @@ def build_theme_css(dark: bool) -> str:
   .sb-stat-pill {{
     background: {v['sb_pill_bg']};
     border: 1px solid {v['sb_pill_border']};
-    border-radius: 12px;
-    padding: 9px 10px;
+    border-radius: 13px;
+    padding: 10px 11px;
     text-align: left;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, {'0.24' if dark else '0.03'});
   }}
   .sb-stat-lbl {{
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     color: {v['muted']} !important;
   }}
   .sb-stat-val {{
     font-size: 15px;
     font-weight: 800;
     color: {v['text']} !important;
-    margin-top: 2px;
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
   }}
   .sb-section-lbl {{
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.09em;
     color: {v['muted']} !important;
-    margin: 12px 4px 6px 4px;
+    margin: 13px 4px 6px 4px;
   }}
   /* Spacious left-aligned interactive nav buttons */
   section[data-testid="stSidebar"] div.stButton > button {{
     min-height: 44px !important;
     padding: 0.45rem 0.9rem !important;
-    font-size: 14.5px !important;
+    font-size: 14px !important;
     border-radius: 12px !important;
     margin-bottom: 3px !important;
     justify-content: flex-start !important;
     text-align: left !important;
   }}
   section[data-testid="stSidebar"] div.stButton > button p {{
-    font-size: 14.5px !important;
+    font-size: 14px !important;
     font-weight: 600 !important;
     margin: 0 !important;
   }}
   section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
-    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%) !important;
-    border: 1px solid #4b5563 !important;
+    background: {v['btn_grad']} !important;
+    border: 1px solid {v['btn_border']} !important;
     color: #ffffff !important;
-    box-shadow: 0 5px 14px {v['accent_glow']} !important;
+    box-shadow: 0 6px 16px {v['accent_glow']} !important;
   }}
   section[data-testid="stSidebar"] div.stButton > button[kind="primary"] p {{
     color: #ffffff !important;
@@ -520,11 +725,13 @@ def build_theme_css(dark: bool) -> str:
     background: transparent !important;
     border: 1px solid transparent !important;
     color: {v['text_soft']} !important;
+    box-shadow: none !important;
   }}
   section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{
-    background: {v['sb_pill_bg']} !important;
+    background: {v['accent_soft']} !important;
     border-color: {v['border']} !important;
-    transform: translateX(3px);
+    color: {v['accent']} !important;
+    transform: translateX(4px);
   }}
   /* Theme toggle buttons centered */
   section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button {{
@@ -536,10 +743,10 @@ def build_theme_css(dark: bool) -> str:
   .sb-footer-note {{
     background: {v['sb_pill_bg']};
     border: 1px solid {v['sb_pill_border']};
-    border-radius: 12px;
-    padding: 10px 12px;
+    border-radius: 13px;
+    padding: 11px 12px;
     font-size: 11.5px;
-    line-height: 1.45;
+    line-height: 1.5;
     color: {v['muted']} !important;
     margin-top: 12px;
   }}
@@ -548,16 +755,32 @@ def build_theme_css(dark: bool) -> str:
 
 
 def style_plotly(fig: go.Figure, dark: bool) -> go.Figure:
-    """Apply consistent Light/Dark styling to Plotly charts."""
+    """Apply consistent premium Light/Dark fintech styling to Plotly charts."""
     font_color = "#e2e8f0" if dark else "#1e293b"
-    grid_color = "rgba(148, 163, 184, 0.16)" if dark else "rgba(100, 116, 139, 0.16)"
+    muted_color = "#94a3b8" if dark else "#64748b"
+    grid_color = "rgba(148, 163, 184, 0.14)" if dark else "rgba(148, 163, 184, 0.22)"
+    hover_bg = "#1e293b" if dark else "#ffffff"
+    hover_border = "#475569" if dark else "#cbd5e1"
     fig.update_layout(
         template="plotly_dark" if dark else "plotly_white",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(color=font_color, family="sans-serif"),
-        xaxis=dict(gridcolor=grid_color),
-        yaxis=dict(gridcolor=grid_color),
+        font=dict(color=font_color, family="Plus Jakarta Sans, Inter, sans-serif", size=12),
+        xaxis=dict(gridcolor=grid_color, linecolor=grid_color, tickfont=dict(color=muted_color), zeroline=False),
+        yaxis=dict(gridcolor=grid_color, linecolor=grid_color, tickfont=dict(color=muted_color), zeroline=False),
+        hoverlabel=dict(
+            bgcolor=hover_bg,
+            bordercolor=hover_border,
+            font=dict(color=font_color, family="Plus Jakarta Sans, Inter, sans-serif", size=12.5),
+        ),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1,
+            font=dict(color=font_color, size=12),
+        ),
     )
     return fig
 
@@ -565,11 +788,20 @@ def style_plotly(fig: go.Figure, dark: bool) -> go.Figure:
 st.markdown(build_theme_css(is_dark), unsafe_allow_html=True)
 
 
-def kpi_card(label: str, value: str, sub: str = "", color: str = "#6b7280") -> None:
+def kpi_card(label: str, value: str, sub: str = "", color: str = "#4f46e5", icon: str = "") -> None:
+    safe_color = html.escape(color)
+    icon_html = (
+        f'<div class="kpi-icon-chip" style="background:{safe_color}1f;border:1px solid {safe_color}40;">{html.escape(icon)}</div>'
+        if icon
+        else ""
+    )
     st.markdown(
         f"""
-        <div class="kpi-card" style="border-left-color:{html.escape(color)};">
-          <div class="kpi-label">{html.escape(label)}</div>
+        <div class="kpi-card" style="border-left-color:{safe_color};">
+          <div class="kpi-top">
+            <div class="kpi-label">{html.escape(label)}</div>
+            {icon_html}
+          </div>
           <div class="kpi-value">{html.escape(value)}</div>
           {f'<div class="kpi-sub">{html.escape(sub)}</div>' if sub else ''}
         </div>
@@ -659,11 +891,11 @@ with st.sidebar:
         <div class="sb-stats-row">
           <div class="sb-stat-pill">
             <div class="sb-stat-lbl">{'Today Sales' if lang == 'en' else 'Aaj ki Bikri'}</div>
-            <div class="sb-stat-val">{html.escape(format_inr_short(_sb_today_total))}</div>
+            <div class="sb-stat-val" style="color:{'#34d399' if is_dark else '#059669'} !important;">{html.escape(format_inr_short(_sb_today_total))}</div>
           </div>
           <div class="sb-stat-pill">
             <div class="sb-stat-lbl">{'Stock Alerts' if lang == 'en' else 'Maal Alert'}</div>
-            <div class="sb-stat-val" style="color:{'#d97706' if _sb_low_count else '#6b7280'} !important;">
+            <div class="sb-stat-val" style="color:{('#f59e0b' if is_dark else '#d97706') if _sb_low_count else ('#34d399' if is_dark else '#059669')} !important;">
               {f'⚠️ {_sb_low_count} Low' if _sb_low_count else '✅ All OK'}
             </div>
           </div>
@@ -732,8 +964,28 @@ page = st.session_state["nav_page"]
 # ══════════════════════════════════════════════════════════════════════════════
 
 if page == "home":
-    st.title(f"🏠 {t(lang, 'nav_home')}")
-    st.caption(f"{settings.get('shop_name', '')}  •  {fmt_date(date.today())}")
+    _hero_shop = html.escape(settings.get("shop_name") or "Apna business")
+    _hero_sub = html.escape(
+        "Live sales, profit, stock & Udhar overview — ready for action."
+        if lang == "en"
+        else "Aaj ki bikri, munafa, stock aur udhar — sab ek jagah."
+    )
+    st.markdown(
+        f"""
+        <div class="hero-banner">
+          <div>
+            <div class="hero-title">✨ {_hero_shop}</div>
+            <div class="hero-sub">{_hero_sub}</div>
+          </div>
+          <div class="hero-pills">
+            <span class="hero-pill">📅 {html.escape(fy_label)}</span>
+            <span class="hero-pill">🗓️ {html.escape(fmt_date(date.today()))}</span>
+            <span class="hero-pill">{'🌙 Dark Mode' if is_dark else '☀️ Light Mode'}</span>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     # Quick action buttons
     qa1, qa2, qa3, qa4 = st.columns(4)
@@ -771,23 +1023,23 @@ if page == "home":
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        kpi_card(t(lang, "today_sales"), format_inr(cashbook["total_sales"]), f"{cashbook['bill_count']} {t(lang, 'bills')} | UPI: {format_inr(cashbook['upi_sales'])}", "#374151")
+        kpi_card(t(lang, "today_sales"), format_inr(cashbook["total_sales"]), f"{cashbook['bill_count']} {t(lang, 'bills')} | UPI: {format_inr(cashbook['upi_sales'])}", "#6366f1" if is_dark else "#4f46e5", "₹")
     with c2:
-        kpi_card(t(lang, "today_profit"), format_inr(cashbook["net_profit"]), f"Expenses: {format_inr(cashbook['total_expenses'])}", "#4b5563" if cashbook["net_profit"] >= 0 else "#dc2626")
+        kpi_card(t(lang, "today_profit"), format_inr(cashbook["net_profit"]), f"Expenses: {format_inr(cashbook['total_expenses'])}", ("#10b981" if is_dark else "#059669") if cashbook["net_profit"] >= 0 else ("#fb7185" if is_dark else "#e11d48"), "📈" if cashbook["net_profit"] >= 0 else "📉")
     with c3:
-        kpi_card(t(lang, "month_sales"), format_inr(month_rev), f"{len(m_sales)} {t(lang, 'bills')} | {t(lang, 'month_profit')}: {format_inr(month_net)}", "#6b7280")
+        kpi_card(t(lang, "month_sales"), format_inr(month_rev), f"{len(m_sales)} {t(lang, 'bills')} | {t(lang, 'month_profit')}: {format_inr(month_net)}", "#38bdf8" if is_dark else "#0284c7", "🗓️")
     with c4:
-        kpi_card(t(lang, "cash_in_drawer"), format_inr(cashbook["expected_cash"]), f"Opening: {format_inr(cashbook['opening_cash'])}", "#9ca3af")
+        kpi_card(t(lang, "cash_in_drawer"), format_inr(cashbook["expected_cash"]), f"Opening: {format_inr(cashbook['opening_cash'])}", "#a78bfa" if is_dark else "#7c3aed", "💵")
 
     c5, c6, c7, c8 = st.columns(4)
     with c5:
-        kpi_card(t(lang, "stock_value"), format_inr(stock_val), f"{len(prods)} items in catalog", "#6b7280")
+        kpi_card(t(lang, "stock_value"), format_inr(stock_val), f"{len(prods)} items in catalog", "#818cf8" if is_dark else "#6366f1", "📦")
     with c6:
-        kpi_card(t(lang, "low_stock_alert"), f"{len(low_stock_df)} items", "Restock soon", "#d97706" if len(low_stock_df) else "#6b7280")
+        kpi_card(t(lang, "low_stock_alert"), f"{len(low_stock_df)} items", "Restock soon" if len(low_stock_df) else "Healthy inventory", ("#f59e0b" if is_dark else "#d97706") if len(low_stock_df) else ("#10b981" if is_dark else "#059669"), "⚠️" if len(low_stock_df) else "✅")
     with c7:
-        kpi_card(t(lang, "customer_due"), format_inr(tot_cust_due), "Pending from customers", "#dc2626" if tot_cust_due > 0 else "#6b7280")
+        kpi_card(t(lang, "customer_due"), format_inr(tot_cust_due), "Pending from customers", ("#fb7185" if is_dark else "#e11d48") if tot_cust_due > 0 else ("#10b981" if is_dark else "#059669"), "📒")
     with c8:
-        kpi_card(t(lang, "supplier_due"), format_inr(tot_supp_due), "Payable to suppliers", "#9ca3af" if tot_supp_due > 0 else "#6b7280")
+        kpi_card(t(lang, "supplier_due"), format_inr(tot_supp_due), "Payable to suppliers", ("#f59e0b" if is_dark else "#d97706") if tot_supp_due > 0 else ("#10b981" if is_dark else "#059669"), "🚚")
 
     st.divider()
 
@@ -813,7 +1065,7 @@ if page == "home":
             for _, row in due_df.head(6).iterrows():
                 r1, r2, r3 = st.columns([2.2, 1.3, 1.4])
                 r1.markdown(f"**{html.escape(str(row['name']))}**  \n<small>{html.escape(str(row['phone'] or 'No phone'))}</small>", unsafe_allow_html=True)
-                r2.markdown(f"<span style='color:#dc2626;font-weight:700;'>{format_inr(row['balance_due'], 2)}</span>", unsafe_allow_html=True)
+                r2.markdown(f"<span style='color:{'#fb7185' if is_dark else '#e11d48'};font-weight:800;'>{format_inr(row['balance_due'], 2)}</span>", unsafe_allow_html=True)
                 wa_url = build_whatsapp_reminder_url(row["name"], row["phone"], float(row["balance_due"]), settings)
                 r3.link_button("📲 Remind", wa_url, use_container_width=True)
 
@@ -829,10 +1081,27 @@ if page == "home":
             .sort_values("sale_date")
         )
         fig = go.Figure()
-        fig.add_trace(go.Bar(x=daily["sale_date"], y=daily["Sales"], name="Sales (₹)", marker_color="#9ca3af" if is_dark else "#6b7280", opacity=0.92))
-        fig.add_trace(go.Scatter(x=daily["sale_date"], y=daily["Gross_Profit"], name="Gross Profit (₹)", mode="lines+markers", line=dict(color="#f3f4f6" if is_dark else "#1f2937", width=2.5)))
-        fig.update_layout(height=290, margin=dict(l=10, r=10, t=20, b=10), yaxis_title="₹", xaxis_title="")
-        st.plotly_chart(style_plotly(fig, is_dark), use_container_width=True)
+        fig.add_trace(go.Bar(
+            x=daily["sale_date"],
+            y=daily["Sales"],
+            name="Sales (₹)",
+            marker=dict(color="#6366f1" if is_dark else "#4f46e5", cornerradius=6),
+            opacity=0.90,
+            hovertemplate="₹%{y:,.0f}<extra>Sales</extra>",
+        ))
+        fig.add_trace(go.Scatter(
+            x=daily["sale_date"],
+            y=daily["Gross_Profit"],
+            name="Gross Profit (₹)",
+            mode="lines+markers",
+            line=dict(color="#34d399" if is_dark else "#059669", width=3, shape="spline"),
+            marker=dict(size=6, color="#34d399" if is_dark else "#059669"),
+            fill="tozeroy",
+            fillcolor="rgba(16, 185, 129, 0.14)" if is_dark else "rgba(5, 150, 105, 0.09)",
+            hovertemplate="₹%{y:,.0f}<extra>Gross Profit</extra>",
+        ))
+        fig.update_layout(height=310, margin=dict(l=10, r=10, t=40, b=10), yaxis_title="₹", xaxis_title="", hovermode="x unified")
+        st.plotly_chart(style_plotly(fig, is_dark), use_container_width=True, config={"displayModeBar": False})
     else:
         st.info(t(lang, "no_data"))
 
@@ -1385,7 +1654,7 @@ elif page == "khata":
                 st.info("No parties added yet.")
             else:
                 tot_due = float(bal_df.loc[bal_df["balance_due"] > 0, "balance_due"].sum())
-                kpi_card(title_lbl, format_inr(tot_due, 2), f"{len(bal_df)} total {ptype}s", "#dc2626" if tot_due > 0 else "#6b7280")
+                kpi_card(title_lbl, format_inr(tot_due, 2), f"{len(bal_df)} total {ptype}s", ("#fb7185" if is_dark else "#e11d48") if tot_due > 0 else ("#10b981" if is_dark else "#059669"), "📒" if ptype == "customer" else "🚚")
 
                 st.dataframe(
                     bal_df[["name", "phone", "total_business", "payments_settled", "balance_due"]],
@@ -1562,20 +1831,46 @@ elif page == "reports":
             m_agg["Net_Profit"] = m_agg["Gross_Profit"] - m_agg["Expenses"]
 
             fig_m = go.Figure()
-            fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Sales"], name="Sales (₹)", marker_color="#9ca3af" if is_dark else "#6b7280"))
-            fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Expenses"], name="Expenses (₹)", marker_color="#ef4444"))
-            fig_m.add_trace(go.Scatter(x=m_agg["month"], y=m_agg["Net_Profit"], name="Net Profit (₹)", mode="lines+markers", line=dict(color="#f3f4f6" if is_dark else "#1f2937", width=3)))
-            fig_m.update_layout(barmode="group", height=320, margin=dict(l=10, r=10, t=20, b=10), yaxis_title="₹")
-            st.plotly_chart(style_plotly(fig_m, is_dark), use_container_width=True)
+            fig_m.add_trace(go.Bar(
+                x=m_agg["month"],
+                y=m_agg["Sales"],
+                name="Sales (₹)",
+                marker=dict(color="#6366f1" if is_dark else "#4f46e5", cornerradius=6),
+                hovertemplate="₹%{y:,.0f}<extra>Sales</extra>",
+            ))
+            fig_m.add_trace(go.Bar(
+                x=m_agg["month"],
+                y=m_agg["Expenses"],
+                name="Expenses (₹)",
+                marker=dict(color="#fb7185" if is_dark else "#e11d48", cornerradius=6),
+                hovertemplate="₹%{y:,.0f}<extra>Expenses</extra>",
+            ))
+            fig_m.add_trace(go.Scatter(
+                x=m_agg["month"],
+                y=m_agg["Net_Profit"],
+                name="Net Profit (₹)",
+                mode="lines+markers",
+                line=dict(color="#34d399" if is_dark else "#059669", width=3, shape="spline"),
+                marker=dict(size=7, color="#34d399" if is_dark else "#059669"),
+                hovertemplate="₹%{y:,.0f}<extra>Net Profit</extra>",
+            ))
+            fig_m.update_layout(barmode="group", height=340, margin=dict(l=10, r=10, t=42, b=10), yaxis_title="₹", hovermode="x unified")
+            st.plotly_chart(style_plotly(fig_m, is_dark), use_container_width=True, config={"displayModeBar": False})
 
             c_p1, c_p2 = st.columns(2)
             with c_p1:
                 st.subheader("Payment Mode Split")
                 pm_agg = active_sales.groupby("payment_mode", as_index=False)["total_amount"].sum()
-                grey_palette = ["#374151", "#6b7280", "#9ca3af", "#d1d5db", "#4b5563", "#e5e7eb"]
-                fig_pm = px.pie(pm_agg, values="total_amount", names="payment_mode", hole=0.45, color_discrete_sequence=grey_palette)
-                fig_pm.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10))
-                st.plotly_chart(style_plotly(fig_pm, is_dark), use_container_width=True)
+                fintech_palette = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#f43f5e", "#8b5cf6"]
+                fig_pm = px.pie(pm_agg, values="total_amount", names="payment_mode", hole=0.58, color_discrete_sequence=fintech_palette)
+                fig_pm.update_traces(textposition="inside", textinfo="percent", hovertemplate="<b>%{label}</b><br>₹%{value:,.0f} (%{percent})<extra></extra>")
+                fig_pm.add_annotation(
+                    text=f"<b>{format_inr_short(pm_agg['total_amount'].sum())}</b><br>Total",
+                    x=0.5, y=0.5, showarrow=False,
+                    font=dict(size=14, color="#f1f5f9" if is_dark else "#0f172a"),
+                )
+                fig_pm.update_layout(height=310, margin=dict(l=10, r=10, t=30, b=10))
+                st.plotly_chart(style_plotly(fig_pm, is_dark), use_container_width=True, config={"displayModeBar": False})
 
             with c_p2:
                 st.subheader(t(lang, "top_items_title"))
@@ -1584,9 +1879,22 @@ elif page == "reports":
                         sale_items_df.groupby("product_name", as_index=False)
                         .agg(Qty=("quantity", "sum"), Revenue=("line_total", "sum"))
                         .sort_values("Revenue", ascending=False)
-                        .head(10)
+                        .head(8)
                     )
-                    st.dataframe(top_i, hide_index=True, use_container_width=True)
+                    fig_top = px.bar(
+                        top_i.sort_values("Revenue", ascending=True),
+                        x="Revenue",
+                        y="product_name",
+                        orientation="h",
+                        color="Revenue",
+                        color_continuous_scale=["#818cf8", "#4f46e5", "#312e81"] if not is_dark else ["#312e81", "#6366f1", "#38bdf8"],
+                        text_auto=".2s",
+                    )
+                    fig_top.update_traces(marker_cornerradius=6, hovertemplate="<b>%{y}</b><br>₹%{x:,.0f}<extra>Revenue</extra>")
+                    fig_top.update_layout(height=310, margin=dict(l=10, r=14, t=20, b=10), coloraxis_showscale=False, xaxis_title="Revenue (₹)", yaxis_title="")
+                    st.plotly_chart(style_plotly(fig_top, is_dark), use_container_width=True, config={"displayModeBar": False})
+                    with st.expander("View Top Items Table"):
+                        st.dataframe(top_i, hide_index=True, use_container_width=True)
 
     with rt2:
         st.subheader(f"📦 {t(lang, 'reorder_title')}")

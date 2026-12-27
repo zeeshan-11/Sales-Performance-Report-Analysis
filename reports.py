@@ -13,14 +13,14 @@ import pandas as pd
 
 import db
 
-HEADER_FILL = PatternFill("solid", fgColor="4B5563")
-SUB_FILL = PatternFill("solid", fgColor="E5E7EB")
-TOTAL_FILL = PatternFill("solid", fgColor="F3F4F6")
-WARN_FILL = PatternFill("solid", fgColor="E5E7EB")
-DANGER_FILL = PatternFill("solid", fgColor="FEE2E2")
+HEADER_FILL = PatternFill("solid", fgColor="312E81")
+SUB_FILL = PatternFill("solid", fgColor="EEF2FF")
+TOTAL_FILL = PatternFill("solid", fgColor="E0E7FF")
+WARN_FILL = PatternFill("solid", fgColor="FEF3C7")
+DANGER_FILL = PatternFill("solid", fgColor="FFE4E6")
 HEADER_FONT = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
-TITLE_FONT = Font(name="Calibri", size=16, bold=True, color="1F2937")
-BOLD_FONT = Font(name="Calibri", size=11, bold=True, color="1F2937")
+TITLE_FONT = Font(name="Calibri", size=16, bold=True, color="1E1B4B")
+BOLD_FONT = Font(name="Calibri", size=11, bold=True, color="0F172A")
 NORM_FONT = Font(name="Calibri", size=10, color="1E293B")
 THIN_SIDE = Side(style="thin", color="CBD5E1")
 BORDER = Border(left=THIN_SIDE, right=THIN_SIDE, top=THIN_SIDE, bottom=THIN_SIDE)
