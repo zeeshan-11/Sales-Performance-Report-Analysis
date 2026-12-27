@@ -20,7 +20,7 @@ DATA_DIR = APP_DIR / "data"
 DEFAULT_DB_PATH = DATA_DIR / "vyapardesk.db"
 
 DEFAULT_SETTINGS: dict[str, str] = {
-    "shop_name": "Sharma Electrical & General Store",
+    "shop_name": "Apna business",
     "owner_name": "Rajesh Sharma",
     "shop_phone": "9829012345",
     "shop_address": "Main Bazaar Road, Vaishali Nagar, Jaipur, Rajasthan",
