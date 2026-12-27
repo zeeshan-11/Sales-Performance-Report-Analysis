@@ -118,6 +118,19 @@ def build_theme_css(dark: bool) -> str:
             "focus_ring": "0 0 0 3px rgba(99, 102, 241, 0.30)",
             "tab_active_bg": "rgba(99, 102, 241, 0.14)",
             "scroll_thumb": "#334155",
+            "info_bg": "rgba(56, 189, 248, 0.14)",
+            "info_border": "rgba(56, 189, 248, 0.42)",
+            "info_text": "#e0f2fe",
+            "ok_bg": "rgba(16, 185, 129, 0.14)",
+            "ok_border": "rgba(16, 185, 129, 0.42)",
+            "ok_text": "#d1fae5",
+            "warn_bg": "rgba(245, 158, 11, 0.15)",
+            "warn_border": "rgba(245, 158, 11, 0.44)",
+            "warn_text": "#fef3c7",
+            "err_bg": "rgba(244, 63, 94, 0.15)",
+            "err_border": "rgba(244, 63, 94, 0.44)",
+            "err_text": "#ffe4e6",
+            "df_filter": "invert(0.92) hue-rotate(180deg) saturate(0.85)",
         }
     else:
         v = {
@@ -167,6 +180,19 @@ def build_theme_css(dark: bool) -> str:
             "focus_ring": "0 0 0 3px rgba(79, 70, 229, 0.18)",
             "tab_active_bg": "#eef2ff",
             "scroll_thumb": "#cbd5e1",
+            "info_bg": "#eff6ff",
+            "info_border": "#93c5fd",
+            "info_text": "#1e3a8a",
+            "ok_bg": "#ecfdf5",
+            "ok_border": "#6ee7b7",
+            "ok_text": "#065f46",
+            "warn_bg": "#fffbeb",
+            "warn_border": "#fcd34d",
+            "warn_text": "#78350f",
+            "err_bg": "#fff1f2",
+            "err_border": "#fda4af",
+            "err_text": "#881337",
+            "df_filter": "none",
         }
 
     return f"""
@@ -205,6 +231,15 @@ def build_theme_css(dark: bool) -> str:
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid {v['border']};
+  }}
+  [data-testid="stHeader"] button,
+  [data-testid="stHeader"] a,
+  [data-testid="stHeader"] span,
+  [data-testid="stToolbar"] button,
+  [data-testid="stToolbar"] a,
+  [data-testid="stToolbar"] svg {{
+    color: {v['text_soft']} !important;
+    fill: currentColor !important;
   }}
   .stApp h1 {{
     font-weight: 800 !important;
@@ -275,7 +310,7 @@ def build_theme_css(dark: bool) -> str:
     letter-spacing: 0.015em;
   }}
 
-  /* ── Inputs, Selectboxes, Forms, Expanders & Tabs ── */
+  /* ── Inputs, Selectboxes, Date Pickers, Alerts, Forms, Expanders & Tabs ── */
   [data-testid="stForm"],
   [data-testid="stExpander"] {{
     background: {v['surface']} !important;
@@ -284,42 +319,224 @@ def build_theme_css(dark: bool) -> str:
     box-shadow: {v['shadow']};
   }}
   [data-testid="stExpander"] summary,
-  [data-testid="stExpander"] summary span {{
+  [data-testid="stExpander"] summary span,
+  [data-testid="stExpander"] summary p {{
     color: {v['text']} !important;
     font-weight: 600 !important;
+    background: transparent !important;
+  }}
+  [data-testid="stExpander"] summary:hover,
+  [data-testid="stExpander"] summary:focus,
+  [data-testid="stExpander"] details[open] > summary {{
+    background: {v['surface_hover']} !important;
+    color: {v['text']} !important;
+    border-radius: 14px !important;
+  }}
+  [data-testid="stExpander"] summary svg {{
+    fill: {v['text_soft']} !important;
+    color: {v['text_soft']} !important;
+  }}
+
+  /* Alerts (st.info / st.success / st.warning / st.error) — fixes white bar bug */
+  [data-testid="stAlert"] {{
+    border-radius: 13px !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    box-shadow: {v['shadow']};
+  }}
+  [data-testid="stAlert"] [data-testid="stAlertContentInfo"],
+  [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) {{
+    background: {v['info_bg']} !important;
+    border-color: {v['info_border']} !important;
+    border-left: 4px solid {'#38bdf8' if dark else '#0284c7'} !important;
+    color: {v['info_text']} !important;
+  }}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) p,
+  [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) div,
+  [data-testid="stAlert"]:has([data-testid="stAlertContentInfo"]) span,
+  [data-testid="stAlertContentInfo"] p,
+  [data-testid="stAlertContentInfo"] svg {{
+    color: {v['info_text']} !important;
+    fill: {v['info_text']} !important;
+  }}
+  [data-testid="stAlert"] [data-testid="stAlertContentSuccess"],
+  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {{
+    background: {v['ok_bg']} !important;
+    border-color: {v['ok_border']} !important;
+    border-left: 4px solid {'#34d399' if dark else '#059669'} !important;
+    color: {v['ok_text']} !important;
+  }}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) p,
+  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) div,
+  [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) span,
+  [data-testid="stAlertContentSuccess"] p,
+  [data-testid="stAlertContentSuccess"] svg {{
+    color: {v['ok_text']} !important;
+    fill: {v['ok_text']} !important;
+  }}
+  [data-testid="stAlert"] [data-testid="stAlertContentWarning"],
+  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) {{
+    background: {v['warn_bg']} !important;
+    border-color: {v['warn_border']} !important;
+    border-left: 4px solid {'#f59e0b' if dark else '#d97706'} !important;
+    color: {v['warn_text']} !important;
+  }}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) p,
+  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) div,
+  [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) span,
+  [data-testid="stAlertContentWarning"] p,
+  [data-testid="stAlertContentWarning"] svg {{
+    color: {v['warn_text']} !important;
+    fill: {v['warn_text']} !important;
+  }}
+  [data-testid="stAlert"] [data-testid="stAlertContentError"],
+  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) {{
+    background: {v['err_bg']} !important;
+    border-color: {v['err_border']} !important;
+    border-left: 4px solid {'#fb7185' if dark else '#e11d48'} !important;
+    color: {v['err_text']} !important;
+  }}
+  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) p,
+  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) div,
+  [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) span,
+  [data-testid="stAlertContentError"] p,
+  [data-testid="stAlertContentError"] svg {{
+    color: {v['err_text']} !important;
+    fill: {v['err_text']} !important;
+  }}
+  /* Fallback for older BaseWeb alert container markup */
+  div[data-baseweb="notification"] {{
+    background: {v['info_bg']} !important;
+    border: 1px solid {v['info_border']} !important;
+    border-radius: 13px !important;
+    color: {v['info_text']} !important;
+  }}
+  div[data-baseweb="notification"] p,
+  div[data-baseweb="notification"] div {{
+    color: {v['info_text']} !important;
+  }}
+
+  /* All Input Wrappers (fixes white borders, white date box, white password box) */
+  div[data-baseweb="input"],
+  div[data-baseweb="base-input"],
+  div[data-baseweb="textarea"],
+  [data-testid="stTextInputRootElement"],
+  [data-testid="stNumberInputContainer"],
+  [data-testid="stDateInput"] > div > div,
+  [data-testid="stDateInput"] div[data-baseweb="input"] {{
+    background: {v['surface_2']} !important;
+    border: 1px solid {v['border']} !important;
+    border-radius: 11px !important;
+    color: {v['text']} !important;
+    box-shadow: none !important;
+  }}
+  div[data-baseweb="input"] > div,
+  div[data-baseweb="base-input"] > div,
+  [data-testid="stDateInput"] div[data-baseweb="input"] > div {{
+    background: transparent !important;
+    border: none !important;
+  }}
+  div[data-baseweb="input"]:focus-within,
+  div[data-baseweb="textarea"]:focus-within,
+  [data-testid="stNumberInputContainer"]:focus-within,
+  [data-testid="stDateInput"] div[data-baseweb="input"]:focus-within {{
+    border-color: {v['accent']} !important;
+    box-shadow: {v['focus_ring']} !important;
   }}
   .stTextInput input,
   .stNumberInput input,
   .stDateInput input,
-  .stTextArea textarea {{
+  .stTextArea textarea,
+  [data-testid="stDateInput"] input,
+  div[data-baseweb="input"] input,
+  div[data-baseweb="base-input"] input {{
+    background: transparent !important;
+    color: {v['text']} !important;
+    -webkit-text-fill-color: {v['text']} !important;
+    caret-color: {v['text']} !important;
+    border: none !important;
+    box-shadow: none !important;
+  }}
+  input::placeholder,
+  textarea::placeholder {{
+    color: {v['muted']} !important;
+    -webkit-text-fill-color: {v['muted']} !important;
+    opacity: 0.92 !important;
+  }}
+  /* Number input +/- steppers & password eye button */
+  [data-testid="stNumberInput"] button,
+  [data-testid="stNumberInputStepDown"],
+  [data-testid="stNumberInputStepUp"],
+  [data-testid="stTextInput"] button,
+  div[data-baseweb="input"] button {{
     background: {v['surface_2']} !important;
     color: {v['text']} !important;
-    border: 1px solid {v['border']} !important;
-    border-radius: 11px !important;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+    border: none !important;
+    border-left: 1px solid {v['border']} !important;
   }}
-  .stTextInput input:focus,
-  .stNumberInput input:focus,
-  .stDateInput input:focus,
-  .stTextArea textarea:focus {{
-    border-color: {v['accent']} !important;
-    box-shadow: {v['focus_ring']} !important;
+  [data-testid="stNumberInput"] button:hover,
+  [data-testid="stTextInput"] button:hover,
+  div[data-baseweb="input"] button:hover {{
+    background: {v['surface_hover']} !important;
+    color: {v['accent']} !important;
+  }}
+  [data-testid="stNumberInput"] button svg,
+  [data-testid="stTextInput"] button svg,
+  [data-testid="stDateInput"] svg,
+  div[data-baseweb="input"] svg {{
+    fill: {v['text_soft']} !important;
+    color: {v['text_soft']} !important;
+  }}
+  /* Date picker calendar icon & popup calendar */
+  [data-testid="stDateInput"] button {{
+    background: transparent !important;
+    border: none !important;
+  }}
+  div[data-baseweb="calendar"],
+  div[data-baseweb="datepicker"],
+  [data-baseweb="calendar"] * {{
+    background-color: {v['surface']} !important;
+    color: {v['text']} !important;
+  }}
+  div[data-baseweb="calendar"] button {{
+    background: transparent !important;
+    color: {v['text']} !important;
+  }}
+  div[data-baseweb="calendar"] [aria-selected="true"] {{
+    background: {v['accent']} !important;
+    color: #ffffff !important;
+    border-radius: 99px !important;
+  }}
+
+  /* Selectbox (main page + sidebar Language selector) */
+  div[data-baseweb="select"],
+  div[data-baseweb="select"] > div,
+  div[data-baseweb="select"] > div > div {{
+    background: {v['surface_2']} !important;
+    color: {v['text']} !important;
+    border-color: {v['border']} !important;
+    border-radius: 11px !important;
   }}
   div[data-baseweb="select"] > div {{
-    background: {v['surface_2']} !important;
-    color: {v['text']} !important;
     border: 1px solid {v['border']} !important;
-    border-radius: 11px !important;
   }}
   div[data-baseweb="select"] > div:focus-within {{
     border-color: {v['accent']} !important;
     box-shadow: {v['focus_ring']} !important;
   }}
   div[data-baseweb="select"] span,
+  div[data-baseweb="select"] div,
   div[data-baseweb="select"] input {{
     color: {v['text']} !important;
+    -webkit-text-fill-color: {v['text']} !important;
   }}
-  ul[role="listbox"], div[data-baseweb="popover"] > div {{
+  div[data-baseweb="select"] svg {{
+    fill: {v['text_soft']} !important;
+    color: {v['text_soft']} !important;
+  }}
+  ul[role="listbox"],
+  div[data-baseweb="popover"],
+  div[data-baseweb="popover"] > div {{
     background: {v['surface']} !important;
     color: {v['text']} !important;
     border: 1px solid {v['border']} !important;
@@ -327,17 +544,34 @@ def build_theme_css(dark: bool) -> str:
     box-shadow: {v['shadow_hover']} !important;
   }}
   li[role="option"] {{
+    background: {v['surface']} !important;
     color: {v['text']} !important;
   }}
-  li[role="option"]:hover {{
+  li[role="option"]:hover,
+  li[role="option"][aria-selected="true"] {{
     background: {v['surface_hover']} !important;
+    color: {v['text']} !important;
   }}
+
+  /* Radio & Checkbox crisp contrast */
+  [data-testid="stRadio"] div[role="radiogroup"] label div:first-child {{
+    background-color: {v['surface_2']} !important;
+    border-color: {v['border_strong']} !important;
+  }}
+  [data-testid="stRadio"] label span,
+  [data-testid="stRadio"] label p,
+  [data-testid="stCheckbox"] label span,
+  [data-testid="stCheckbox"] label p {{
+    color: {v['text']} !important;
+  }}
+
+  /* Metrics & Delta Pills (prevents white ovals & mid-value truncation) */
   [data-testid="stMetric"] {{
     background: {v['surface']};
     border: 1px solid {v['border']};
     border-top: 3px solid {v['accent']};
     border-radius: 16px;
-    padding: 15px 18px;
+    padding: 14px 15px;
     box-shadow: {v['shadow']};
     transition: transform 0.18s ease, box-shadow 0.18s ease;
   }}
@@ -348,36 +582,71 @@ def build_theme_css(dark: bool) -> str:
   [data-testid="stMetricLabel"] p {{
     color: {v['muted']} !important;
     font-weight: 700 !important;
-    font-size: 12px !important;
+    font-size: 11px !important;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    white-space: normal !important;
+    line-height: 1.25 !important;
   }}
   [data-testid="stMetricValue"] div {{
     color: {v['text']} !important;
     font-weight: 800 !important;
+    font-size: clamp(18px, 1.45vw, 24px) !important;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
   }}
+  [data-testid="stMetricDelta"] {{
+    background: {v['accent_soft']} !important;
+    border: 1px solid {v['border']} !important;
+    border-radius: 99px !important;
+    padding: 2px 9px !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+  }}
+  [data-testid="stMetricDelta"] div,
+  [data-testid="stMetricDelta"] span,
+  [data-testid="stMetricDelta"] svg {{
+    color: {v['text_soft']} !important;
+    fill: {v['text_soft']} !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+  }}
+
+  /* DataFrames — dark-mode adaptive canvas so tables match Dark Mode cleanly */
   [data-testid="stDataFrame"] {{
     border: 1px solid {v['border']};
     border-radius: 14px;
     overflow: hidden;
     box-shadow: {v['shadow']};
+    filter: {v['df_filter']};
   }}
+
+  /* File Uploader */
   [data-testid="stFileUploader"] section {{
     background: {v['surface_2']} !important;
     border: 1.5px dashed {v['accent']} !important;
     border-radius: 14px !important;
   }}
+  [data-testid="stFileUploader"] section span,
+  [data-testid="stFileUploader"] section small,
+  [data-testid="stFileUploader"] section div {{
+    color: {v['text_soft']} !important;
+  }}
+
+  /* Tabs & Overflow Scroll Arrows */
   [data-baseweb="tab-list"] {{
-    gap: 6px;
+    gap: 4px;
     border-bottom: 1px solid {v['border']} !important;
   }}
   button[data-baseweb="tab"] {{
     color: {v['muted']} !important;
     font-weight: 600 !important;
     border-radius: 10px 10px 0 0 !important;
-    padding: 8px 14px !important;
+    padding: 8px 12px !important;
     transition: all 0.15s ease !important;
+    white-space: nowrap !important;
   }}
   button[data-baseweb="tab"]:hover {{
     color: {v['accent']} !important;
@@ -393,6 +662,20 @@ def build_theme_css(dark: bool) -> str:
     height: 3px !important;
     border-radius: 99px !important;
   }}
+  [data-testid="stTabs"] button[aria-label*="scroll"],
+  [data-testid="stTabs"] div[data-baseweb="tab-list"] ~ button,
+  [data-testid="stTabs"] button[kind="headerNoPadding"] {{
+    background: {v['surface_2']} !important;
+    color: {v['text']} !important;
+    border: 1px solid {v['border']} !important;
+    border-radius: 8px !important;
+  }}
+  [data-testid="stTabs"] button[aria-label*="scroll"] svg,
+  [data-testid="stTabs"] div[data-baseweb="tab-list"] ~ button svg {{
+    fill: {v['text']} !important;
+    color: {v['text']} !important;
+  }}
+
   [data-testid="stPlotlyChart"] {{
     background: {v['chart_card_bg']};
     border: 1px solid {v['border']};
@@ -405,11 +688,15 @@ def build_theme_css(dark: bool) -> str:
   .kpi-card {{
     background: {v['surface']};
     border-radius: 18px;
-    padding: 18px 20px;
+    padding: 15px 16px;
     border: 1px solid {v['border']};
     border-left: 5px solid {v['accent']};
     box-shadow: {v['shadow']};
     margin-bottom: 12px;
+    min-height: 138px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     position: relative;
     overflow: hidden;
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -423,44 +710,52 @@ def build_theme_css(dark: bool) -> str:
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }}
   .kpi-label {{
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
     color: {v['muted']};
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
+    line-height: 1.25;
   }}
   .kpi-icon-chip {{
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
+    font-size: 15px;
     flex-shrink: 0;
   }}
   .kpi-value {{
-    font-size: 26px;
+    font-size: clamp(18px, 1.55vw, 24px);
     font-weight: 800;
     color: {v['text']};
-    margin-top: 8px;
+    margin-top: 6px;
     line-height: 1.15;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }}
   .kpi-sub {{
     display: inline-block;
-    font-size: 11.5px;
+    align-self: flex-start;
+    max-width: 100%;
+    font-size: 11px;
     font-weight: 600;
     color: {v['text_soft']};
     background: {v['surface_2']};
     border: 1px solid {v['border']};
-    padding: 3px 9px;
-    border-radius: 99px;
-    margin-top: 10px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    margin-top: 8px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }}
   .status-banner {{
     background: {v['banner_bg']};
@@ -508,66 +803,99 @@ def build_theme_css(dark: bool) -> str:
     color: {v['pur_box_text']};
   }}
 
-  /* ── Interactive Buttons ── */
+  /* ── Interactive Buttons (covers Streamlit 1.35+ primaryFormSubmit & link/upload buttons) ── */
   div.stButton > button,
-  div.stDownloadButton > button {{
+  div.stDownloadButton > button,
+  div.stFormSubmitButton > button,
+  div.stLinkButton > a,
+  [data-testid="stFileUploader"] button {{
     border-radius: 12px !important;
     font-weight: 600 !important;
     transition: all 0.17s ease !important;
+    white-space: nowrap !important;
   }}
+  /* All Primary Buttons (including form submit buttons!) */
   div.stButton > button[kind="primary"],
-  div.stButton > button[kind="primary"] p,
-  div.stButton > button[kind="primary"] span,
+  div.stButton > button[data-testid="stBaseButton-primary"],
   div.stDownloadButton > button[kind="primary"],
-  div.stDownloadButton > button[kind="primary"] p,
+  div.stDownloadButton > button[data-testid="stBaseButton-primary"],
   div.stLinkButton > a[kind="primary"],
-  div.stLinkButton > a[kind="primary"] p {{
-    color: #ffffff !important;
-  }}
-  div.stButton > button[kind="primary"],
-  div.stDownloadButton > button[kind="primary"],
-  div.stLinkButton > a[kind="primary"] {{
+  div.stLinkButton > a[data-testid="stBaseLinkButton-primary"],
+  div.stFormSubmitButton > button[kind="primary"],
+  div.stFormSubmitButton > button[kind="primaryFormSubmit"],
+  div.stFormSubmitButton > button[data-testid="stBaseButton-primaryFormSubmit"],
+  div.stFormSubmitButton > button[data-testid="baseButton-primaryFormSubmit"] {{
     background: {v['btn_grad']} !important;
     border: 1px solid {v['btn_border']} !important;
+    color: #ffffff !important;
     box-shadow: 0 4px 14px {v['accent_glow']} !important;
+  }}
+  div.stButton > button[kind="primary"] *,
+  div.stButton > button[data-testid="stBaseButton-primary"] *,
+  div.stDownloadButton > button[kind="primary"] *,
+  div.stDownloadButton > button[data-testid="stBaseButton-primary"] *,
+  div.stLinkButton > a[kind="primary"] *,
+  div.stLinkButton > a[data-testid="stBaseLinkButton-primary"] *,
+  div.stFormSubmitButton > button[kind="primary"] *,
+  div.stFormSubmitButton > button[kind="primaryFormSubmit"] *,
+  div.stFormSubmitButton > button[data-testid="stBaseButton-primaryFormSubmit"] *,
+  div.stFormSubmitButton > button[data-testid="baseButton-primaryFormSubmit"] * {{
+    color: #ffffff !important;
+    font-weight: 700 !important;
   }}
   div.stButton > button[kind="primary"]:hover,
   div.stDownloadButton > button[kind="primary"]:hover,
-  div.stLinkButton > a[kind="primary"]:hover {{
+  div.stLinkButton > a[kind="primary"]:hover,
+  div.stFormSubmitButton > button[kind="primaryFormSubmit"]:hover,
+  div.stFormSubmitButton > button[data-testid="stBaseButton-primaryFormSubmit"]:hover {{
     background: {v['btn_grad_hover']} !important;
     transform: translateY(-1px);
     box-shadow: 0 7px 20px {v['accent_glow']} !important;
   }}
-  div.stButton > button[kind="secondary"] {{
-    background: {v['surface']} !important;
+  /* All Secondary / Default Buttons, Form Submits, Links, Downloads & File Upload button */
+  div.stButton > button[kind="secondary"],
+  div.stButton > button[data-testid="stBaseButton-secondary"],
+  div.stDownloadButton > button[kind="secondary"],
+  div.stDownloadButton > button[data-testid="stBaseButton-secondary"],
+  div.stFormSubmitButton > button[kind="secondary"],
+  div.stFormSubmitButton > button[kind="secondaryFormSubmit"],
+  div.stFormSubmitButton > button[data-testid="stBaseButton-secondaryFormSubmit"],
+  div.stFormSubmitButton > button[data-testid="baseButton-secondaryFormSubmit"],
+  div.stLinkButton > a[kind="secondary"],
+  div.stLinkButton > a[data-testid="stBaseLinkButton-secondary"],
+  div.stLinkButton > a:not([kind="primary"]):not([data-testid="stBaseLinkButton-primary"]),
+  [data-testid="stFileUploader"] button {{
+    background: {v['surface_2']} !important;
     color: {v['text']} !important;
-    border: 1px solid {v['border']} !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, {'0.20' if dark else '0.03'});
+    border: 1px solid {v['border_strong']} !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, {'0.24' if dark else '0.04'});
   }}
-  div.stButton > button[kind="secondary"]:hover {{
+  div.stButton > button[kind="secondary"] *,
+  div.stButton > button[data-testid="stBaseButton-secondary"] *,
+  div.stDownloadButton > button[kind="secondary"] *,
+  div.stDownloadButton > button[data-testid="stBaseButton-secondary"] *,
+  div.stFormSubmitButton > button[kind="secondary"] *,
+  div.stFormSubmitButton > button[kind="secondaryFormSubmit"] *,
+  div.stFormSubmitButton > button[data-testid="stBaseButton-secondaryFormSubmit"] *,
+  div.stFormSubmitButton > button[data-testid="baseButton-secondaryFormSubmit"] *,
+  div.stLinkButton > a[kind="secondary"] *,
+  div.stLinkButton > a[data-testid="stBaseLinkButton-secondary"] *,
+  div.stLinkButton > a:not([kind="primary"]):not([data-testid="stBaseLinkButton-primary"]) *,
+  [data-testid="stFileUploader"] button * {{
+    color: {v['text']} !important;
+  }}
+  div.stButton > button[kind="secondary"]:hover,
+  div.stDownloadButton > button[kind="secondary"]:hover,
+  div.stFormSubmitButton > button[kind="secondaryFormSubmit"]:hover,
+  div.stLinkButton > a[kind="secondary"]:hover,
+  [data-testid="stFileUploader"] button:hover {{
     background: {v['surface_hover']} !important;
     border-color: {v['accent']} !important;
-    color: {v['accent']} !important;
     transform: translateY(-1px);
   }}
-  div.stFormSubmitButton > button {{
-    border-radius: 12px !important;
-    font-weight: 700 !important;
-  }}
-  div.stFormSubmitButton > button[kind="primary"],
-  div.stFormSubmitButton > button[kind="primary"] p,
-  div.stFormSubmitButton > button[kind="primary"] span {{
-    color: #ffffff !important;
-  }}
-  div.stFormSubmitButton > button[kind="primary"] {{
-    background: {v['btn_grad']} !important;
-    border: 1px solid {v['btn_border']} !important;
-    box-shadow: 0 4px 14px {v['accent_glow']} !important;
-  }}
   div.stLinkButton > a {{
-    border-radius: 12px !important;
-    font-weight: 700 !important;
     text-align: center !important;
+    justify-content: center !important;
   }}
 
   /* ── PREMIUM INTERACTIVE SIDEBAR ── */
@@ -591,8 +919,8 @@ def build_theme_css(dark: bool) -> str:
   /* Let dashboard expand cleanly when sidebar is collapsed */
   .block-container {{
     max-width: 100% !important;
-    padding-left: 2rem !important;
-    padding-right: 2rem !important;
+    padding-left: 1.4rem !important;
+    padding-right: 1.4rem !important;
     padding-top: 2.2rem !important;
     transition: padding 0.2s ease;
   }}
@@ -711,27 +1039,38 @@ def build_theme_css(dark: bool) -> str:
     font-weight: 600 !important;
     margin: 0 !important;
   }}
-  section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
+  section[data-testid="stSidebar"] div.stButton > button[kind="primary"],
+  section[data-testid="stSidebar"] div.stButton > button[data-testid="stBaseButton-primary"] {{
     background: {v['btn_grad']} !important;
     border: 1px solid {v['btn_border']} !important;
     color: #ffffff !important;
     box-shadow: 0 6px 16px {v['accent_glow']} !important;
   }}
-  section[data-testid="stSidebar"] div.stButton > button[kind="primary"] p {{
+  section[data-testid="stSidebar"] div.stButton > button[kind="primary"] *,
+  section[data-testid="stSidebar"] div.stButton > button[data-testid="stBaseButton-primary"] * {{
     color: #ffffff !important;
     font-weight: 700 !important;
   }}
-  section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
+  section[data-testid="stSidebar"] div.stButton > button[kind="secondary"],
+  section[data-testid="stSidebar"] div.stButton > button[data-testid="stBaseButton-secondary"] {{
     background: transparent !important;
     border: 1px solid transparent !important;
     color: {v['text_soft']} !important;
     box-shadow: none !important;
   }}
-  section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{
+  section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] *,
+  section[data-testid="stSidebar"] div.stButton > button[data-testid="stBaseButton-secondary"] * {{
+    color: {v['text_soft']} !important;
+  }}
+  section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover,
+  section[data-testid="stSidebar"] div.stButton > button[data-testid="stBaseButton-secondary"]:hover {{
     background: {v['accent_soft']} !important;
     border-color: {v['border']} !important;
-    color: {v['accent']} !important;
     transform: translateX(4px);
+  }}
+  section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover *,
+  section[data-testid="stSidebar"] div.stButton > button[data-testid="stBaseButton-secondary"]:hover * {{
+    color: {v['accent']} !important;
   }}
   /* Theme toggle buttons centered */
   section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button {{
@@ -773,14 +1112,7 @@ def style_plotly(fig: go.Figure, dark: bool) -> go.Figure:
             bordercolor=hover_border,
             font=dict(color=font_color, family="Plus Jakarta Sans, Inter, sans-serif", size=12.5),
         ),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="right",
-            x=1,
-            font=dict(color=font_color, size=12),
-        ),
+        legend_font=dict(color=font_color, size=12),
     )
     return fig
 
@@ -987,19 +1319,19 @@ if page == "home":
         unsafe_allow_html=True,
     )
 
-    # Quick action buttons
+    # Quick action buttons (short labels prevent truncation on laptop screens)
     qa1, qa2, qa3, qa4 = st.columns(4)
     with qa1:
-        if st.button(f"🧾 {t(lang, 'nav_billing')}", type="primary", use_container_width=True):
+        if st.button("🧾 New Bill" if lang == "en" else "🧾 Naya Bill", type="primary", use_container_width=True):
             go_to("billing")
     with qa2:
-        if st.button(f"📦 {t(lang, 'nav_purchase')}", use_container_width=True):
+        if st.button("📦 Restock" if lang == "en" else "📦 Khareed", use_container_width=True):
             go_to("purchase")
     with qa3:
-        if st.button(f"💸 {t(lang, 'add_expense')}", use_container_width=True):
+        if st.button("💸 Expense" if lang == "en" else "💸 Kharcha", use_container_width=True):
             go_to("expenses")
     with qa4:
-        if st.button(f"📒 {t(lang, 'nav_khata')}", use_container_width=True):
+        if st.button("📒 Khata", use_container_width=True):
             go_to("khata")
 
     today_s = date.today().isoformat()
@@ -1063,9 +1395,9 @@ if page == "home":
             st.success("No pending customer Udhar! 🎉")
         else:
             for _, row in due_df.head(6).iterrows():
-                r1, r2, r3 = st.columns([2.2, 1.3, 1.4])
+                r1, r2, r3 = st.columns([2.0, 1.5, 1.5])
                 r1.markdown(f"**{html.escape(str(row['name']))}**  \n<small>{html.escape(str(row['phone'] or 'No phone'))}</small>", unsafe_allow_html=True)
-                r2.markdown(f"<span style='color:{'#fb7185' if is_dark else '#e11d48'};font-weight:800;'>{format_inr(row['balance_due'], 2)}</span>", unsafe_allow_html=True)
+                r2.markdown(f"<span style='color:{'#fb7185' if is_dark else '#e11d48'};font-weight:800;white-space:nowrap;'>{format_inr(row['balance_due'], 2)}</span>", unsafe_allow_html=True)
                 wa_url = build_whatsapp_reminder_url(row["name"], row["phone"], float(row["balance_due"]), settings)
                 r3.link_button("📲 Remind", wa_url, use_container_width=True)
 
@@ -1100,7 +1432,14 @@ if page == "home":
             fillcolor="rgba(16, 185, 129, 0.14)" if is_dark else "rgba(5, 150, 105, 0.09)",
             hovertemplate="₹%{y:,.0f}<extra>Gross Profit</extra>",
         ))
-        fig.update_layout(height=310, margin=dict(l=10, r=10, t=40, b=10), yaxis_title="₹", xaxis_title="", hovermode="x unified")
+        fig.update_layout(
+            height=320,
+            margin=dict(l=12, r=26, t=52, b=20),
+            yaxis_title="₹",
+            xaxis_title="",
+            hovermode="x unified",
+            legend=dict(orientation="h", yanchor="bottom", y=1.06, xanchor="left", x=0),
+        )
         st.plotly_chart(style_plotly(fig, is_dark), use_container_width=True, config={"displayModeBar": False})
     else:
         st.info(t(lang, "no_data"))
@@ -1135,10 +1474,10 @@ elif page == "billing":
         chosen_label = st.selectbox("Item / Product", options=list(prod_map.keys()), key="sale_item_picker")
         chosen_prod = prod_map[chosen_label]
         with st.form(f"add_sale_item_form_{int(chosen_prod['id'])}", clear_on_submit=True):
-            f1, f2, f3 = st.columns(3)
-            qty = f1.number_input("Quantity", min_value=0.1, value=1.0, step=1.0)
+            f1, f2, f3 = st.columns([1.0, 1.25, 1.0])
+            qty = f1.number_input("Qty", min_value=0.1, value=1.0, step=1.0)
             rate = f2.number_input("Rate (₹)", min_value=0.0, value=float(chosen_prod["selling_price"]), step=10.0)
-            disc_pct = f3.number_input("Discount (%)", min_value=0.0, max_value=100.0, value=0.0, step=1.0)
+            disc_pct = f3.number_input("Disc (%)", min_value=0.0, max_value=100.0, value=0.0, step=1.0)
             add_clicked = st.form_submit_button("➕ Add to Bill", type="primary", use_container_width=True)
             if add_clicked:
                 if not allow_neg_stock and qty > float(chosen_prod["stock_qty"]):
@@ -1171,7 +1510,7 @@ elif page == "billing":
                 totals_gst += calc["gst_amount"]
                 totals_grand += calc["line_total"]
                 rc1, rc2, rc3, rc4 = st.columns([2.6, 1.1, 1.3, 0.6])
-                rc1.markdown(f"**{item['product_name']}**  \n<small>{item['quantity']:g} {item['unit']} × {format_inr(item['unit_price'], 2)}" + (f" • Disc {item['discount_pct']:g}%" if item["discount_pct"] > 0 else "") + (f" • GST {item['gst_rate']:g}%" if gst_on else "") + "</small>", unsafe_allow_html=True)
+                rc1.markdown(f"**{html.escape(str(item['product_name']))}**  \n<small>{item['quantity']:g} {html.escape(str(item['unit']))} × {format_inr(item['unit_price'], 2)}" + (f" • Disc {item['discount_pct']:g}%" if item["discount_pct"] > 0 else "") + (f" • GST {item['gst_rate']:g}%" if gst_on else "") + "</small>", unsafe_allow_html=True)
                 rc2.markdown(f"<small>GST: {format_inr(calc['gst_amount'], 2)}</small>" if gst_on else "<small>No GST</small>", unsafe_allow_html=True)
                 rc3.markdown(f"**{format_inr(calc['line_total'], 2)}**")
                 if rc4.button("🗑️", key=f"rm_sale_{idx}"):
@@ -1241,7 +1580,7 @@ elif page == "billing":
             f"""
             <div class="sale-summary-box">
               <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Subtotal:</span><span>{format_inr(sub_p, 2)}</span></div>
-              <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Discount:</span><span>-{format_inr(disc_p, 2)}</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Discount:</span><span>{f'-{format_inr(disc_p, 2)}' if disc_p > 0 else format_inr(0, 2)}</span></div>
               {f'<div style="display:flex;justify-content:space-between;font-size:13px;"><span>GST:</span><span>{format_inr(gst_p, 2)}</span></div>' if gst_on else ''}
               <hr style="margin:8px 0;"/>
               <div class="grand-row" style="display:flex;justify-content:space-between;font-size:20px;font-weight:800;"><span>Grand Total:</span><span>{format_inr(grand_p, 2)}</span></div>
@@ -1384,7 +1723,7 @@ elif page == "purchase":
                 p_sub += lsub
                 p_gst += lgst
                 rc1, rc2, rc3 = st.columns([3.0, 1.5, 0.6])
-                rc1.markdown(f"**{it['product_name']}**  \n<small>{it['quantity']:g} {it['unit']} × {format_inr(it['unit_cost'], 2)}" + (f" • GST {it['gst_rate']:g}%" if pur_gst_on else "") + "</small>", unsafe_allow_html=True)
+                rc1.markdown(f"**{html.escape(str(it['product_name']))}**  \n<small>{it['quantity']:g} {html.escape(str(it['unit']))} × {format_inr(it['unit_cost'], 2)}" + (f" • GST {it['gst_rate']:g}%" if pur_gst_on else "") + "</small>", unsafe_allow_html=True)
                 rc2.markdown(f"**{format_inr(lsub + lgst, 2)}**")
                 if rc3.button("🗑️", key=f"rm_pur_{idx}"):
                     pur_cart.pop(idx)
@@ -1492,7 +1831,7 @@ elif page == "purchase":
 elif page == "stock":
     st.title(f"📋 {t(lang, 'nav_stock')}")
     tab_list, tab_add, tab_edit, tab_adj, tab_log, tab_imp = st.tabs([
-        "All Stock", "➕ Add Item", "✏️ Edit Item", "🔄 Adjust Stock", "📜 Stock Log", "📤 Import CSV/Excel"
+        "Stock", "➕ Add", "✏️ Edit", "🔄 Adjust", "📜 Log", "📤 Import"
     ])
 
     prods = db.list_products()
@@ -1642,7 +1981,7 @@ elif page == "stock":
 
 elif page == "khata":
     st.title(f"📒 {t(lang, 'nav_khata')}")
-    tab_cust, tab_sup, tab_addp = st.tabs(["👥 Customers (Lena Hai)", "🚚 Suppliers (Dena Hai)", "➕ Add Party"])
+    tab_cust, tab_sup, tab_addp = st.tabs(["👥 Customers", "🚚 Suppliers", "➕ Add Party"])
 
     for tab_obj, ptype, title_lbl, dir_lbl in [
         (tab_cust, "customer", "To Collect (Udhar)", "Receive Payment (Jama)"),
@@ -1812,7 +2151,7 @@ elif page == "reports":
     rk3.metric("Total Expenses", format_inr(tot_exp))
     rk4.metric("Net Profit", format_inr(tot_net), f"GST Collected: {format_inr(tot_gst)}")
 
-    rt1, rt2, rt3, rt4 = st.tabs(["📈 Trends & Top Items", "🔄 Reorder & Dead Stock", "🧾 Sales History & Receipts", "🏛️ GST Summary"])
+    rt1, rt2, rt3, rt4 = st.tabs(["📈 Trends", "🔄 Reorder & Dead", "🧾 Bills & Receipts", "🏛️ GST"])
 
     with rt1:
         if active_sales.empty:
@@ -1854,7 +2193,14 @@ elif page == "reports":
                 marker=dict(size=7, color="#34d399" if is_dark else "#059669"),
                 hovertemplate="₹%{y:,.0f}<extra>Net Profit</extra>",
             ))
-            fig_m.update_layout(barmode="group", height=340, margin=dict(l=10, r=10, t=42, b=10), yaxis_title="₹", hovermode="x unified")
+            fig_m.update_layout(
+                barmode="group",
+                height=350,
+                margin=dict(l=12, r=32, t=54, b=28),
+                yaxis_title="₹",
+                hovermode="x unified",
+                legend=dict(orientation="h", yanchor="bottom", y=1.06, xanchor="left", x=0),
+            )
             st.plotly_chart(style_plotly(fig_m, is_dark), use_container_width=True, config={"displayModeBar": False})
 
             c_p1, c_p2 = st.columns(2)
@@ -1869,7 +2215,11 @@ elif page == "reports":
                     x=0.5, y=0.5, showarrow=False,
                     font=dict(size=14, color="#f1f5f9" if is_dark else "#0f172a"),
                 )
-                fig_pm.update_layout(height=310, margin=dict(l=10, r=10, t=30, b=10))
+                fig_pm.update_layout(
+                    height=340,
+                    margin=dict(l=12, r=12, t=24, b=62),
+                    legend=dict(orientation="h", yanchor="top", y=-0.08, xanchor="center", x=0.5),
+                )
                 st.plotly_chart(style_plotly(fig_pm, is_dark), use_container_width=True, config={"displayModeBar": False})
 
             with c_p2:
@@ -1890,8 +2240,19 @@ elif page == "reports":
                         color_continuous_scale=["#818cf8", "#4f46e5", "#312e81"] if not is_dark else ["#312e81", "#6366f1", "#38bdf8"],
                         text_auto=".2s",
                     )
-                    fig_top.update_traces(marker_cornerradius=6, hovertemplate="<b>%{y}</b><br>₹%{x:,.0f}<extra>Revenue</extra>")
-                    fig_top.update_layout(height=310, margin=dict(l=10, r=14, t=20, b=10), coloraxis_showscale=False, xaxis_title="Revenue (₹)", yaxis_title="")
+                    fig_top.update_traces(
+                        marker_cornerradius=6,
+                        textposition="outside",
+                        cliponaxis=False,
+                        hovertemplate="<b>%{y}</b><br>₹%{x:,.0f}<extra>Revenue</extra>",
+                    )
+                    fig_top.update_layout(
+                        height=340,
+                        margin=dict(l=16, r=52, t=20, b=24),
+                        coloraxis_showscale=False,
+                        xaxis_title="Revenue (₹)",
+                        yaxis=dict(title="", automargin=True),
+                    )
                     st.plotly_chart(style_plotly(fig_top, is_dark), use_container_width=True, config={"displayModeBar": False})
                     with st.expander("View Top Items Table"):
                         st.dataframe(top_i, hide_index=True, use_container_width=True)
@@ -1933,10 +2294,10 @@ elif page == "reports":
                 r_html = generate_receipt_html(s_rec, s_its, settings)
                 w_url = build_whatsapp_bill_url(s_rec, s_its, settings)
                 bc1, bc2, bc3 = st.columns(3)
-                bc1.link_button(f"📲 {t(lang, 'share_whatsapp')}", w_url, use_container_width=True)
-                bc2.download_button(f"🖨️ {t(lang, 'download_receipt')}", r_html.encode("utf-8"), f"{s_rec['invoice_no']}.html", "text/html", use_container_width=True)
+                bc1.link_button("📲 WhatsApp Bill", w_url, use_container_width=True)
+                bc2.download_button("🖨️ Download Bill", r_html.encode("utf-8"), f"{s_rec['invoice_no']}.html", "text/html", use_container_width=True)
                 if s_rec["status"] == "active":
-                    if bc3.button("❌ Cancel Bill & Restore Stock", use_container_width=True):
+                    if bc3.button("❌ Cancel Bill", use_container_width=True):
                         db.cancel_sale(int(sel_sid))
                         st.success(f"Bill {s_rec['invoice_no']} cancelled and stock restored!")
                         st.rerun()
@@ -1981,7 +2342,7 @@ elif page == "settings":
         gst_en = s3.checkbox("Enable GST by default on bills", value=gst_default_on)
         gstin_val = s4.text_input("Shop GSTIN (optional)", value=settings.get("gstin", ""))
         inv_pref = s3.text_input("Invoice Prefix", value=settings.get("invoice_prefix", "INV"))
-        allow_neg = s4.checkbox("Allow billing even if stock is 0 (negative stock)", value=allow_neg_stock)
+        allow_neg = s4.checkbox("Allow negative stock (bill at 0 qty)", value=allow_neg_stock)
 
         if st.form_submit_button("💾 Save Settings", type="primary"):
             db.update_settings({
@@ -2009,12 +2370,15 @@ elif page == "settings":
             upd = {"pin_enabled": "1" if pin_on else "0"}
             if new_pin.strip():
                 upd["pin_hash"] = hash_pin(new_pin)
+                db.update_settings(upd)
+                st.session_state["pin_unlocked"] = True
+                st.success("PIN settings updated!")
             elif pin_on and not settings.get("pin_hash"):
                 st.error("Please enter a PIN before enabling PIN lock.")
-                st.stop()
-            db.update_settings(upd)
-            st.session_state["pin_unlocked"] = True
-            st.success("PIN settings updated!")
+            else:
+                db.update_settings(upd)
+                st.session_state["pin_unlocked"] = True
+                st.success("PIN settings updated!")
 
     st.divider()
     st.subheader("💾 Backup & Restore Data")
