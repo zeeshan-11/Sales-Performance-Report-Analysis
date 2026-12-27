@@ -72,63 +72,71 @@ def build_theme_css(dark: bool) -> str:
     """Return full Light/Dark CSS theme + premium sidebar styling."""
     if dark:
         v = {
-            "app_bg": "#121316",
-            "header_bg": "rgba(18, 19, 22, 0.92)",
-            "surface": "#1c1d22",
-            "surface_2": "#262830",
-            "surface_hover": "#323540",
-            "border": "#343640",
-            "text": "#f5f5f4",
-            "text_soft": "#d4d4d8",
-            "muted": "#a1a1aa",
-            "accent": "#d4af37",
-            "accent_2": "#b8860b",
-            "accent_glow": "rgba(212, 175, 55, 0.28)",
-            "sb_bg": "linear-gradient(180deg, #18191d 0%, #111215 100%)",
-            "sb_card": "linear-gradient(135deg, #27272a 0%, #1f2024 60%, #18181b 100%)",
-            "sb_card_border": "1px solid rgba(212, 175, 55, 0.55)",
-            "sb_pill_bg": "#23242b",
-            "sb_pill_border": "#343640",
-            "banner_bg": "#2c2411",
-            "banner_border": "#a17d1f",
-            "banner_text": "#f3d37a",
-            "shadow": "0 4px 20px rgba(0, 0, 0, 0.42)",
-            "sale_box_bg": "#221f14",
-            "sale_box_border": "#c9a227",
-            "sale_box_text": "#f3d37a",
-            "pur_box_bg": "#23242b",
-            "pur_box_border": "#71717a",
-            "pur_box_text": "#e4e4e7",
+            "app_bg": "#242830",
+            "header_bg": "rgba(36, 40, 48, 0.92)",
+            "surface": "#2f343e",
+            "surface_2": "#3a404c",
+            "surface_hover": "#464d5c",
+            "border": "#4b5262",
+            "text": "#f9fafb",
+            "text_soft": "#e5e7eb",
+            "muted": "#cbd5e1",
+            "accent": "#ffd000",
+            "accent_2": "#f5c518",
+            "accent_glow": "rgba(255, 208, 0, 0.30)",
+            "sb_bg": "linear-gradient(180deg, #2b303a 0%, #22262e 100%)",
+            "sb_card": "linear-gradient(135deg, #ffe066 0%, #f5c518 60%, #eab308 100%)",
+            "sb_card_border": "1px solid #facc15",
+            "sb_card_text": "#1f2937",
+            "sb_card_sub": "rgba(31, 41, 55, 0.80)",
+            "sb_icon_bg": "rgba(255, 255, 255, 0.45)",
+            "sb_badge_bg": "rgba(255, 255, 255, 0.42)",
+            "sb_pill_bg": "#353b46",
+            "sb_pill_border": "#4b5262",
+            "banner_bg": "#3f3615",
+            "banner_border": "#eab308",
+            "banner_text": "#fef08a",
+            "shadow": "0 4px 18px rgba(0, 0, 0, 0.28)",
+            "sale_box_bg": "#3b3519",
+            "sale_box_border": "#f5c518",
+            "sale_box_text": "#fde047",
+            "pur_box_bg": "#353b46",
+            "pur_box_border": "#9ca3af",
+            "pur_box_text": "#f3f4f6",
         }
     else:
         v = {
-            "app_bg": "#f5f4f0",
-            "header_bg": "rgba(245, 244, 240, 0.92)",
+            "app_bg": "#eceef2",
+            "header_bg": "rgba(236, 238, 242, 0.92)",
             "surface": "#ffffff",
-            "surface_2": "#f1f0eb",
-            "surface_hover": "#e7e5dd",
-            "border": "#e2e0d6",
-            "text": "#18181b",
-            "text_soft": "#3f3f46",
-            "muted": "#71717a",
-            "accent": "#b8860b",
-            "accent_2": "#996f0a",
-            "accent_glow": "rgba(184, 134, 11, 0.24)",
-            "sb_bg": "linear-gradient(180deg, #fafaf7 0%, #f1f0eb 100%)",
-            "sb_card": "linear-gradient(135deg, #27272a 0%, #323238 60%, #18181b 100%)",
-            "sb_card_border": "1px solid rgba(212, 175, 55, 0.65)",
+            "surface_2": "#f3f4f6",
+            "surface_hover": "#e5e7eb",
+            "border": "#d1d5db",
+            "text": "#1f2937",
+            "text_soft": "#4b5563",
+            "muted": "#6b7280",
+            "accent": "#eab308",
+            "accent_2": "#ca8a04",
+            "accent_glow": "rgba(245, 197, 24, 0.36)",
+            "sb_bg": "linear-gradient(180deg, #f3f4f6 0%, #e5e7eb 100%)",
+            "sb_card": "linear-gradient(135deg, #ffe066 0%, #f5c518 60%, #eab308 100%)",
+            "sb_card_border": "1px solid #eab308",
+            "sb_card_text": "#1f2937",
+            "sb_card_sub": "rgba(31, 41, 55, 0.78)",
+            "sb_icon_bg": "rgba(255, 255, 255, 0.55)",
+            "sb_badge_bg": "rgba(255, 255, 255, 0.50)",
             "sb_pill_bg": "#ffffff",
-            "sb_pill_border": "#e2e0d6",
-            "banner_bg": "#fbf3d5",
-            "banner_border": "#d4af37",
+            "sb_pill_border": "#d1d5db",
+            "banner_bg": "#fef9c3",
+            "banner_border": "#facc15",
             "banner_text": "#713f12",
-            "shadow": "0 4px 16px rgba(24, 24, 27, 0.07)",
-            "sale_box_bg": "#fbf6e3",
-            "sale_box_border": "#d4af37",
-            "sale_box_text": "#856404",
-            "pur_box_bg": "#f4f4f5",
-            "pur_box_border": "#a1a1aa",
-            "pur_box_text": "#27272a",
+            "shadow": "0 4px 16px rgba(31, 41, 55, 0.07)",
+            "sale_box_bg": "#fefce8",
+            "sale_box_border": "#facc15",
+            "sale_box_text": "#854d0e",
+            "pur_box_bg": "#f3f4f6",
+            "pur_box_border": "#9ca3af",
+            "pur_box_text": "#1f2937",
         }
 
     return f"""
@@ -326,13 +334,13 @@ def build_theme_css(dark: bool) -> str:
   div.stDownloadButton > button[kind="primary"] p,
   div.stLinkButton > a[kind="primary"],
   div.stLinkButton > a[kind="primary"] p {{
-    color: #18181b !important;
+    color: #1f2937 !important;
   }}
   div.stButton > button[kind="primary"],
   div.stDownloadButton > button[kind="primary"],
   div.stLinkButton > a[kind="primary"] {{
-    background: linear-gradient(135deg, #e0bc4a 0%, #c9a227 100%) !important;
-    border: 1px solid #b8860b !important;
+    background: linear-gradient(135deg, #ffe066 0%, #f5c518 100%) !important;
+    border: 1px solid #eab308 !important;
     box-shadow: 0 3px 12px {v['accent_glow']} !important;
   }}
   div.stButton > button[kind="secondary"] {{
@@ -351,11 +359,11 @@ def build_theme_css(dark: bool) -> str:
   div.stFormSubmitButton > button[kind="primary"],
   div.stFormSubmitButton > button[kind="primary"] p,
   div.stFormSubmitButton > button[kind="primary"] span {{
-    color: #18181b !important;
+    color: #1f2937 !important;
   }}
   div.stFormSubmitButton > button[kind="primary"] {{
-    background: linear-gradient(135deg, #e0bc4a 0%, #c9a227 100%) !important;
-    border: 1px solid #b8860b !important;
+    background: linear-gradient(135deg, #ffe066 0%, #f5c518 100%) !important;
+    border: 1px solid #eab308 !important;
   }}
   div.stLinkButton > a {{
     border-radius: 11px !important;
@@ -402,7 +410,7 @@ def build_theme_css(dark: bool) -> str:
     border: {v['sb_card_border']};
     border-radius: 18px;
     padding: 16px 16px 14px 16px;
-    color: #f3d37a !important;
+    color: {v['sb_card_text']} !important;
     box-shadow: 0 8px 24px {v['accent_glow']};
     margin-bottom: 12px;
   }}
@@ -415,7 +423,7 @@ def build_theme_css(dark: bool) -> str:
     width: 46px;
     height: 46px;
     border-radius: 13px;
-    background: rgba(255, 255, 255, 0.18);
+    background: {v['sb_icon_bg']};
     display: flex;
     align-items: center;
     justify-content: center;
@@ -425,13 +433,13 @@ def build_theme_css(dark: bool) -> str:
   .sb-shop-name {{
     font-size: 18px;
     font-weight: 800;
-    color: #ffffff !important;
+    color: {v['sb_card_text']} !important;
     line-height: 1.2;
     word-break: break-word;
   }}
   .sb-shop-sub {{
     font-size: 11.5px;
-    color: rgba(255, 255, 255, 0.85) !important;
+    color: {v['sb_card_sub']} !important;
     margin-top: 2px;
   }}
   .sb-badges {{
@@ -441,10 +449,10 @@ def build_theme_css(dark: bool) -> str:
     margin-top: 12px;
   }}
   .sb-badge {{
-    background: rgba(255, 255, 255, 0.18);
-    color: #ffffff !important;
+    background: {v['sb_badge_bg']};
+    color: {v['sb_card_text']} !important;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     padding: 3px 9px;
     border-radius: 99px;
     letter-spacing: 0.02em;
@@ -499,13 +507,13 @@ def build_theme_css(dark: bool) -> str:
     margin: 0 !important;
   }}
   section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
-    background: linear-gradient(135deg, #e0bc4a 0%, #c9a227 100%) !important;
-    border: 1px solid #b8860b !important;
-    color: #18181b !important;
+    background: linear-gradient(135deg, #ffe066 0%, #f5c518 100%) !important;
+    border: 1px solid #eab308 !important;
+    color: #1f2937 !important;
     box-shadow: 0 5px 14px {v['accent_glow']} !important;
   }}
   section[data-testid="stSidebar"] div.stButton > button[kind="primary"] p {{
-    color: #18181b !important;
+    color: #1f2937 !important;
     font-weight: 800 !important;
   }}
   section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
@@ -557,7 +565,7 @@ def style_plotly(fig: go.Figure, dark: bool) -> go.Figure:
 st.markdown(build_theme_css(is_dark), unsafe_allow_html=True)
 
 
-def kpi_card(label: str, value: str, sub: str = "", color: str = "#c9a227") -> None:
+def kpi_card(label: str, value: str, sub: str = "", color: str = "#f5c518") -> None:
     st.markdown(
         f"""
         <div class="kpi-card" style="border-left-color:{html.escape(color)};">
@@ -763,23 +771,23 @@ if page == "home":
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        kpi_card(t(lang, "today_sales"), format_inr(cashbook["total_sales"]), f"{cashbook['bill_count']} {t(lang, 'bills')} | UPI: {format_inr(cashbook['upi_sales'])}", "#d4af37")
+        kpi_card(t(lang, "today_sales"), format_inr(cashbook["total_sales"]), f"{cashbook['bill_count']} {t(lang, 'bills')} | UPI: {format_inr(cashbook['upi_sales'])}", "#f5c518")
     with c2:
-        kpi_card(t(lang, "today_profit"), format_inr(cashbook["net_profit"]), f"Expenses: {format_inr(cashbook['total_expenses'])}", "#c9a227" if cashbook["net_profit"] >= 0 else "#dc2626")
+        kpi_card(t(lang, "today_profit"), format_inr(cashbook["net_profit"]), f"Expenses: {format_inr(cashbook['total_expenses'])}", "#eab308" if cashbook["net_profit"] >= 0 else "#dc2626")
     with c3:
-        kpi_card(t(lang, "month_sales"), format_inr(month_rev), f"{len(m_sales)} {t(lang, 'bills')} | {t(lang, 'month_profit')}: {format_inr(month_net)}", "#52525b")
+        kpi_card(t(lang, "month_sales"), format_inr(month_rev), f"{len(m_sales)} {t(lang, 'bills')} | {t(lang, 'month_profit')}: {format_inr(month_net)}", "#9ca3af")
     with c4:
-        kpi_card(t(lang, "cash_in_drawer"), format_inr(cashbook["expected_cash"]), f"Opening: {format_inr(cashbook['opening_cash'])}", "#a17d1f")
+        kpi_card(t(lang, "cash_in_drawer"), format_inr(cashbook["expected_cash"]), f"Opening: {format_inr(cashbook['opening_cash'])}", "#facc15")
 
     c5, c6, c7, c8 = st.columns(4)
     with c5:
-        kpi_card(t(lang, "stock_value"), format_inr(stock_val), f"{len(prods)} items in catalog", "#3f3f46")
+        kpi_card(t(lang, "stock_value"), format_inr(stock_val), f"{len(prods)} items in catalog", "#6b7280")
     with c6:
-        kpi_card(t(lang, "low_stock_alert"), f"{len(low_stock_df)} items", "Restock soon", "#d97706" if len(low_stock_df) else "#d4af37")
+        kpi_card(t(lang, "low_stock_alert"), f"{len(low_stock_df)} items", "Restock soon", "#f59e0b" if len(low_stock_df) else "#f5c518")
     with c7:
-        kpi_card(t(lang, "customer_due"), format_inr(tot_cust_due), "Pending from customers", "#dc2626" if tot_cust_due > 0 else "#d4af37")
+        kpi_card(t(lang, "customer_due"), format_inr(tot_cust_due), "Pending from customers", "#dc2626" if tot_cust_due > 0 else "#f5c518")
     with c8:
-        kpi_card(t(lang, "supplier_due"), format_inr(tot_supp_due), "Payable to suppliers", "#71717a" if tot_supp_due > 0 else "#d4af37")
+        kpi_card(t(lang, "supplier_due"), format_inr(tot_supp_due), "Payable to suppliers", "#9ca3af" if tot_supp_due > 0 else "#f5c518")
 
     st.divider()
 
@@ -821,8 +829,8 @@ if page == "home":
             .sort_values("sale_date")
         )
         fig = go.Figure()
-        fig.add_trace(go.Bar(x=daily["sale_date"], y=daily["Sales"], name="Sales (₹)", marker_color="#d4af37" if is_dark else "#c9a227", opacity=0.92))
-        fig.add_trace(go.Scatter(x=daily["sale_date"], y=daily["Gross_Profit"], name="Gross Profit (₹)", mode="lines+markers", line=dict(color="#e4e4e7" if is_dark else "#27272a", width=2.5)))
+        fig.add_trace(go.Bar(x=daily["sale_date"], y=daily["Sales"], name="Sales (₹)", marker_color="#ffd000" if is_dark else "#f5c518", opacity=0.95))
+        fig.add_trace(go.Scatter(x=daily["sale_date"], y=daily["Gross_Profit"], name="Gross Profit (₹)", mode="lines+markers", line=dict(color="#e5e7eb" if is_dark else "#4b5563", width=2.5)))
         fig.update_layout(height=290, margin=dict(l=10, r=10, t=20, b=10), yaxis_title="₹", xaxis_title="")
         st.plotly_chart(style_plotly(fig, is_dark), use_container_width=True)
     else:
@@ -1554,9 +1562,9 @@ elif page == "reports":
             m_agg["Net_Profit"] = m_agg["Gross_Profit"] - m_agg["Expenses"]
 
             fig_m = go.Figure()
-            fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Sales"], name="Sales (₹)", marker_color="#d4af37" if is_dark else "#c9a227"))
-            fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Expenses"], name="Expenses (₹)", marker_color="#dc2626"))
-            fig_m.add_trace(go.Scatter(x=m_agg["month"], y=m_agg["Net_Profit"], name="Net Profit (₹)", mode="lines+markers", line=dict(color="#e4e4e7" if is_dark else "#27272a", width=3)))
+            fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Sales"], name="Sales (₹)", marker_color="#ffd000" if is_dark else "#f5c518"))
+            fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Expenses"], name="Expenses (₹)", marker_color="#ef4444"))
+            fig_m.add_trace(go.Scatter(x=m_agg["month"], y=m_agg["Net_Profit"], name="Net Profit (₹)", mode="lines+markers", line=dict(color="#e5e7eb" if is_dark else "#4b5563", width=3)))
             fig_m.update_layout(barmode="group", height=320, margin=dict(l=10, r=10, t=20, b=10), yaxis_title="₹")
             st.plotly_chart(style_plotly(fig_m, is_dark), use_container_width=True)
 
@@ -1564,7 +1572,7 @@ elif page == "reports":
             with c_p1:
                 st.subheader("Payment Mode Split")
                 pm_agg = active_sales.groupby("payment_mode", as_index=False)["total_amount"].sum()
-                gold_palette = ["#d4af37", "#3f3f46", "#f0d379", "#71717a", "#996f0a", "#a1a1aa"]
+                gold_palette = ["#f5c518", "#9ca3af", "#fde047", "#6b7280", "#eab308", "#d1d5db"]
                 fig_pm = px.pie(pm_agg, values="total_amount", names="payment_mode", hole=0.45, color_discrete_sequence=gold_palette)
                 fig_pm.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10))
                 st.plotly_chart(style_plotly(fig_pm, is_dark), use_container_width=True)
