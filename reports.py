@@ -13,12 +13,12 @@ import pandas as pd
 
 import db
 
-HEADER_FILL = PatternFill("solid", fgColor="E5E7EB")
-SUB_FILL = PatternFill("solid", fgColor="FEF9C3")
+HEADER_FILL = PatternFill("solid", fgColor="4B5563")
+SUB_FILL = PatternFill("solid", fgColor="E5E7EB")
 TOTAL_FILL = PatternFill("solid", fgColor="F3F4F6")
-WARN_FILL = PatternFill("solid", fgColor="FEF3C7")
+WARN_FILL = PatternFill("solid", fgColor="E5E7EB")
 DANGER_FILL = PatternFill("solid", fgColor="FEE2E2")
-HEADER_FONT = Font(name="Calibri", size=11, bold=True, color="1F2937")
+HEADER_FONT = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
 TITLE_FONT = Font(name="Calibri", size=16, bold=True, color="1F2937")
 BOLD_FONT = Font(name="Calibri", size=11, bold=True, color="1F2937")
 NORM_FONT = Font(name="Calibri", size=10, color="1E293B")
