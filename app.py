@@ -1,0 +1,1243 @@
+"""VyaparDesk — Simple, Streamlit-deployable Sales, Stock & Khata app for Indian SMBs."""
+
+from __future__ import annotations
+
+import html
+import io
+from datetime import date, timedelta
+
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+import streamlit.components.v1 as components
+
+import db
+import reports
+from translations import t
+from utils import (
+    EXPENSE_CATEGORIES,
+    GST_SLABS,
+    INDIAN_STATES,
+    PAYMENT_MODES,
+    PRODUCT_CATEGORIES,
+    UNITS,
+    build_whatsapp_bill_url,
+    build_whatsapp_reminder_url,
+    calculate_line_amounts,
+    fmt_date,
+    format_inr,
+    format_inr_short,
+    generate_receipt_html,
+    get_financial_year,
+    get_fy_options,
+    hash_pin,
+)
+
+# ── PAGE SETUP & THEME ────────────────────────────────────────────────────────
+
+st.set_page_config(
+    page_title="VyaparDesk — Sales, Stock & Khata",
+    page_icon="🏪",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+CUSTOM_CSS = """
+<style>
+  .kpi-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 16px 18px;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #0f766e;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    margin-bottom: 10px;
+  }
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 4px;
+    line-height: 1.2;
+  }
+  .kpi-sub {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 4px;
+  }
+  .status-banner {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .section-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  div.stButton > button {
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  div.stLinkButton > a {
+    border-radius: 10px;
+    font-weight: 700;
+    text-align: center;
+  }
+</style>
+"""
+st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+
+# ── INITIALIZE DB & SESSION STATE ─────────────────────────────────────────────
+
+db.init_db(seed_if_empty=True)
+
+if "sale_cart" not in st.session_state:
+    st.session_state["sale_cart"] = []
+if "pur_cart" not in st.session_state:
+    st.session_state["pur_cart"] = []
+if "last_sale_id" not in st.session_state:
+    st.session_state["last_sale_id"] = None
+if "pin_unlocked" not in st.session_state:
+    st.session_state["pin_unlocked"] = False
+if "nav_page" not in st.session_state:
+    st.session_state["nav_page"] = "home"
+
+settings = db.get_settings()
+lang = settings.get("language", "en")
+gst_default_on = settings.get("gst_enabled", "1") == "1"
+allow_neg_stock = settings.get("allow_negative_stock", "0") == "1"
+
+
+def kpi_card(label: str, value: str, sub: str = "", color: str = "#0f766e") -> None:
+    st.markdown(
+        f"""
+        <div class="kpi-card" style="border-left-color:{html.escape(color)};">
+          <div class="kpi-label">{html.escape(label)}</div>
+          <div class="kpi-value">{html.escape(value)}</div>
+          {f'<div class="kpi-sub">{html.escape(sub)}</div>' if sub else ''}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def go_to(page_key: str) -> None:
+    st.session_state["nav_page"] = page_key
+    st.rerun()
+
+
+# ── OPTIONAL 4-DIGIT PIN LOCK ─────────────────────────────────────────────────
+
+if settings.get("pin_enabled") == "1" and settings.get("pin_hash") and not st.session_state["pin_unlocked"]:
+    st.title("🔒 " + (settings.get("shop_name") or "VyaparDesk"))
+    st.caption("Enter your 4-digit shop PIN to open your records.")
+    with st.form("pin_unlock_form"):
+        entered = st.text_input("Shop PIN", type="password", max_chars=8)
+        submitted = st.form_submit_button("Unlock App", type="primary")
+        if submitted:
+            if hash_pin(entered) == settings["pin_hash"]:
+                st.session_state["pin_unlocked"] = True
+                st.rerun()
+            else:
+                st.error("Incorrect PIN. Please try again.")
+    st.stop()
+
+
+# ── SIDEBAR NAVIGATION ────────────────────────────────────────────────────────
+
+NAV_KEYS = [
+    "home",
+    "billing",
+    "purchase",
+    "stock",
+    "khata",
+    "expenses",
+    "reports",
+    "settings",
+]
+NAV_LABELS = {
+    "home": f"🏠  {t(lang, 'nav_home')}",
+    "billing": f"🧾  {t(lang, 'nav_billing')}",
+    "purchase": f"📦  {t(lang, 'nav_purchase')}",
+    "stock": f"📋  {t(lang, 'nav_stock')}",
+    "khata": f"📒  {t(lang, 'nav_khata')}",
+    "expenses": f"💸  {t(lang, 'nav_expenses')}",
+    "reports": f"📊  {t(lang, 'nav_reports')}",
+    "settings": f"⚙️  {t(lang, 'nav_settings')}",
+}
+
+with st.sidebar:
+    st.markdown(f"## 🏪 {settings.get('shop_name') or 'VyaparDesk'}")
+    st.caption(t(lang, "app_subtitle"))
+    st.divider()
+
+    cur_idx = NAV_KEYS.index(st.session_state["nav_page"]) if st.session_state["nav_page"] in NAV_KEYS else 0
+    chosen = st.radio(
+        "Menu",
+        options=NAV_KEYS,
+        index=cur_idx,
+        format_func=lambda k: NAV_LABELS[k],
+        label_visibility="collapsed",
+    )
+    if chosen != st.session_state["nav_page"]:
+        st.session_state["nav_page"] = chosen
+        st.rerun()
+
+    st.divider()
+    lang_choice = st.selectbox(
+        "🌐 Language / भाषा",
+        options=["en", "hi"],
+        index=0 if lang == "en" else 1,
+        format_func=lambda x: "English" if x == "en" else "English + Hinglish",
+    )
+    if lang_choice != lang:
+        db.update_settings({"language": lang_choice})
+        st.rerun()
+
+    fy_label, _, _ = get_financial_year()
+    st.caption(f"📅 **{fy_label}**  |  {fmt_date(date.today())}")
+    st.caption(t(lang, "cloud_note"))
+
+if settings.get("is_demo_data") == "1":
+    st.markdown(f"<div class='status-banner'>ℹ️ {t(lang, 'demo_banner')}</div>", unsafe_allow_html=True)
+
+page = st.session_state["nav_page"]
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE 1: HOME (TODAY'S DASHBOARD)
+# ══════════════════════════════════════════════════════════════════════════════
+
+if page == "home":
+    st.title(f"🏠 {t(lang, 'nav_home')}")
+    st.caption(f"{settings.get('shop_name', '')}  •  {fmt_date(date.today())}")
+
+    # Quick action buttons
+    qa1, qa2, qa3, qa4 = st.columns(4)
+    with qa1:
+        if st.button(f"🧾 {t(lang, 'nav_billing')}", type="primary", use_container_width=True):
+            go_to("billing")
+    with qa2:
+        if st.button(f"📦 {t(lang, 'nav_purchase')}", use_container_width=True):
+            go_to("purchase")
+    with qa3:
+        if st.button(f"💸 {t(lang, 'add_expense')}", use_container_width=True):
+            go_to("expenses")
+    with qa4:
+        if st.button(f"📒 {t(lang, 'nav_khata')}", use_container_width=True):
+            go_to("khata")
+
+    today_s = date.today().isoformat()
+    month_start = date.today().replace(day=1).isoformat()
+
+    cashbook = db.get_daily_cashbook(today_s)
+    m_sales = db.get_sales_df(month_start, today_s)
+    m_exp = db.get_expenses_df(month_start, today_s)
+    prods = db.list_products()
+    cust_bal = db.get_party_balances("customer")
+    supp_bal = db.get_party_balances("supplier")
+
+    month_rev = float(m_sales["total_amount"].sum()) if not m_sales.empty else 0.0
+    month_gp = float(m_sales["gross_profit"].sum()) if not m_sales.empty else 0.0
+    month_exp_tot = float(m_exp["amount"].sum()) if not m_exp.empty else 0.0
+    month_net = month_gp - month_exp_tot
+    stock_val = float((prods["stock_qty"] * prods["cost_price"]).sum()) if not prods.empty else 0.0
+    low_stock_df = prods[prods["stock_qty"] <= prods["low_stock_limit"]] if not prods.empty else pd.DataFrame()
+    tot_cust_due = float(cust_bal.loc[cust_bal["balance_due"] > 0, "balance_due"].sum()) if not cust_bal.empty else 0.0
+    tot_supp_due = float(supp_bal.loc[supp_bal["balance_due"] > 0, "balance_due"].sum()) if not supp_bal.empty else 0.0
+
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        kpi_card(t(lang, "today_sales"), format_inr(cashbook["total_sales"]), f"{cashbook['bill_count']} {t(lang, 'bills')} | UPI: {format_inr(cashbook['upi_sales'])}", "#0f766e")
+    with c2:
+        kpi_card(t(lang, "today_profit"), format_inr(cashbook["net_profit"]), f"Expenses: {format_inr(cashbook['total_expenses'])}", "#16a34a" if cashbook["net_profit"] >= 0 else "#dc2626")
+    with c3:
+        kpi_card(t(lang, "month_sales"), format_inr(month_rev), f"{len(m_sales)} {t(lang, 'bills')} | {t(lang, 'month_profit')}: {format_inr(month_net)}", "#2563eb")
+    with c4:
+        kpi_card(t(lang, "cash_in_drawer"), format_inr(cashbook["expected_cash"]), f"Opening: {format_inr(cashbook['opening_cash'])}", "#7c3aed")
+
+    c5, c6, c7, c8 = st.columns(4)
+    with c5:
+        kpi_card(t(lang, "stock_value"), format_inr(stock_val), f"{len(prods)} items in catalog", "#0284c7")
+    with c6:
+        kpi_card(t(lang, "low_stock_alert"), f"{len(low_stock_df)} items", "Restock soon", "#d97706" if len(low_stock_df) else "#16a34a")
+    with c7:
+        kpi_card(t(lang, "customer_due"), format_inr(tot_cust_due), "Pending from customers", "#dc2626" if tot_cust_due > 0 else "#16a34a")
+    with c8:
+        kpi_card(t(lang, "supplier_due"), format_inr(tot_supp_due), "Payable to suppliers", "#ea580c" if tot_supp_due > 0 else "#16a34a")
+
+    st.divider()
+
+    left, right = st.columns(2)
+    with left:
+        st.subheader(f"⚠️ {t(lang, 'low_stock_title')}")
+        if low_stock_df.empty:
+            st.success("All items are comfortably in stock! 🎉")
+        else:
+            disp = low_stock_df[["name", "stock_qty", "unit", "low_stock_limit"]].copy()
+            disp["Status"] = disp["stock_qty"].apply(lambda q: "🔴 Out of Stock" if q <= 0 else "🟡 Low Stock")
+            disp.columns = ["Item", "In Stock", "Unit", "Alert Limit", "Status"]
+            st.dataframe(disp, hide_index=True, use_container_width=True)
+            if st.button("📦 Restock Low Items", key="home_restock_btn"):
+                go_to("purchase")
+
+    with right:
+        st.subheader(f"💰 {t(lang, 'udhar_title')}")
+        due_df = cust_bal[cust_bal["balance_due"] > 0.01].copy() if not cust_bal.empty else pd.DataFrame()
+        if due_df.empty:
+            st.success("No pending customer Udhar! 🎉")
+        else:
+            for _, row in due_df.head(6).iterrows():
+                r1, r2, r3 = st.columns([2.2, 1.3, 1.4])
+                r1.markdown(f"**{html.escape(str(row['name']))}**  \n<small>{html.escape(str(row['phone'] or 'No phone'))}</small>", unsafe_allow_html=True)
+                r2.markdown(f"<span style='color:#dc2626;font-weight:700;'>{format_inr(row['balance_due'], 2)}</span>", unsafe_allow_html=True)
+                wa_url = build_whatsapp_reminder_url(row["name"], row["phone"], float(row["balance_due"]), settings)
+                r3.link_button("📲 Remind", wa_url, use_container_width=True)
+
+    # Trend chart (last 30 days)
+    st.divider()
+    st.subheader("📈 Sales Trend (Last 30 Days)")
+    last30_start = (date.today() - timedelta(days=29)).isoformat()
+    s30 = db.get_sales_df(last30_start, today_s)
+    if not s30.empty:
+        daily = (
+            s30.groupby("sale_date", as_index=False)
+            .agg(Sales=("total_amount", "sum"), Gross_Profit=("gross_profit", "sum"))
+            .sort_values("sale_date")
+        )
+        fig = go.Figure()
+        fig.add_trace(go.Bar(x=daily["sale_date"], y=daily["Sales"], name="Sales (₹)", marker_color="#0f766e", opacity=0.85))
+        fig.add_trace(go.Scatter(x=daily["sale_date"], y=daily["Gross_Profit"], name="Gross Profit (₹)", mode="lines+markers", line=dict(color="#f59e0b", width=2.5)))
+        fig.update_layout(height=290, margin=dict(l=10, r=10, t=20, b=10), yaxis_title="₹", xaxis_title="")
+        st.plotly_chart(fig, use_container_width=True)
+    else:
+        st.info(t(lang, "no_data"))
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE 2: NEW BILL / QUICK SALE ENTRY (AUTO-DEDUCT STOCK + WHATSAPP SHARE)
+# ══════════════════════════════════════════════════════════════════════════════
+
+elif page == "billing":
+    st.title(f"🧾 {t(lang, 'nav_billing')}")
+    st.caption("Save a bill → Stock is **automatically deducted** → Share on **WhatsApp** or **Print PDF**.")
+
+    prods = db.list_products()
+    customers = db.list_parties("customer")
+
+    if prods.empty:
+        st.warning("No items in your shop yet. Please add items in Stock / Inventory first.")
+        if st.button("Go to Stock / Inventory"):
+            go_to("stock")
+        st.stop()
+
+    col_left, col_right = st.columns([1.2, 1.0])
+
+    # ── Add items to cart ──
+    with col_left:
+        st.markdown("### 1. Select Items")
+        prod_map = {
+            f"{r['name']}  |  {format_inr(r['selling_price'], 2)}  |  Stock: {float(r['stock_qty']):g} {r['unit']}": r
+            for _, r in prods.iterrows()
+        }
+        chosen_label = st.selectbox("Item / Product", options=list(prod_map.keys()), key="sale_item_picker")
+        chosen_prod = prod_map[chosen_label]
+        with st.form(f"add_sale_item_form_{int(chosen_prod['id'])}", clear_on_submit=True):
+            f1, f2, f3 = st.columns(3)
+            qty = f1.number_input("Quantity", min_value=0.1, value=1.0, step=1.0)
+            rate = f2.number_input("Rate (₹)", min_value=0.0, value=float(chosen_prod["selling_price"]), step=10.0)
+            disc_pct = f3.number_input("Discount (%)", min_value=0.0, max_value=100.0, value=0.0, step=1.0)
+            add_clicked = st.form_submit_button("➕ Add to Bill", type="primary", use_container_width=True)
+            if add_clicked:
+                if not allow_neg_stock and qty > float(chosen_prod["stock_qty"]):
+                    st.error(f"Only {float(chosen_prod['stock_qty']):g} {chosen_prod['unit']} available in stock!")
+                else:
+                    st.session_state["sale_cart"].append({
+                        "product_id": int(chosen_prod["id"]),
+                        "product_name": chosen_prod["name"],
+                        "unit": chosen_prod["unit"],
+                        "quantity": qty,
+                        "unit_price": rate,
+                        "discount_pct": disc_pct,
+                        "gst_rate": float(chosen_prod["gst_rate"]),
+                        "available": float(chosen_prod["stock_qty"]),
+                    })
+                    st.rerun()
+
+        # Cart display
+        st.markdown("### 2. Current Bill Items")
+        gst_on = st.checkbox("Apply GST on this bill", value=gst_default_on, key="sale_gst_toggle")
+        cart = st.session_state["sale_cart"]
+        if not cart:
+            st.info("Your bill is empty. Add items above.")
+        else:
+            totals_sub, totals_disc, totals_gst, totals_grand = 0.0, 0.0, 0.0, 0.0
+            for idx, item in enumerate(cart):
+                calc = calculate_line_amounts(item["quantity"], item["unit_price"], item["discount_pct"], item["gst_rate"], gst_on)
+                totals_sub += calc["gross"]
+                totals_disc += calc["discount_amount"]
+                totals_gst += calc["gst_amount"]
+                totals_grand += calc["line_total"]
+                rc1, rc2, rc3, rc4 = st.columns([2.6, 1.1, 1.3, 0.6])
+                rc1.markdown(f"**{item['product_name']}**  \n<small>{item['quantity']:g} {item['unit']} × {format_inr(item['unit_price'], 2)}" + (f" • Disc {item['discount_pct']:g}%" if item["discount_pct"] > 0 else "") + (f" • GST {item['gst_rate']:g}%" if gst_on else "") + "</small>", unsafe_allow_html=True)
+                rc2.markdown(f"<small>GST: {format_inr(calc['gst_amount'], 2)}</small>" if gst_on else "<small>No GST</small>", unsafe_allow_html=True)
+                rc3.markdown(f"**{format_inr(calc['line_total'], 2)}**")
+                if rc4.button("🗑️", key=f"rm_sale_{idx}"):
+                    cart.pop(idx)
+                    st.rerun()
+
+            if st.button("Clear Bill Cart", type="secondary"):
+                st.session_state["sale_cart"] = []
+                st.rerun()
+
+    # ── Customer, Payment & Save ──
+    with col_right:
+        st.markdown("### 3. Customer & Payment")
+        sale_date = st.date_input(t(lang, "date"), value=date.today(), key="sale_date_input")
+
+        cust_options = {"walk_in": t(lang, "walk_in")}
+        cust_lookup = {}
+        for _, c in customers.iterrows():
+            cust_options[str(c["id"])] = f"{c['name']} ({c['phone'] or 'No phone'})"
+            cust_lookup[str(c["id"])] = c
+
+        sel_cust_key = st.selectbox("Customer", options=list(cust_options.keys()), format_func=lambda k: cust_options[k])
+        with st.expander("➕ Quick Add New Customer"):
+            with st.form("quick_add_cust_sale", clear_on_submit=True):
+                nc_name = st.text_input("Customer Name *")
+                nc_phone = st.text_input("Mobile Number (for WhatsApp bill)")
+                nc_state = st.selectbox("State", INDIAN_STATES, index=INDIAN_STATES.index(settings.get("state_name", "Rajasthan")) if settings.get("state_name") in INDIAN_STATES else 0)
+                if st.form_submit_button("Save Customer"):
+                    if nc_name.strip():
+                        db.add_party(nc_name, "customer", nc_phone, "", "", nc_state, 0.0)
+                        st.success(f"Added customer: {nc_name}")
+                        st.rerun()
+                    else:
+                        st.error("Please enter customer name.")
+
+        if sel_cust_key == "walk_in":
+            cust_id, cust_name, cust_phone, cust_state = None, "Walk-in Customer", "", settings.get("state_name", "Rajasthan")
+        else:
+            cr = cust_lookup[sel_cust_key]
+            cust_id = int(cr["id"])
+            cust_name = str(cr["name"])
+            cust_phone = str(cr["phone"] or "")
+            cust_state = str(cr["state_name"] or settings.get("state_name", "Rajasthan"))
+
+        supply_type = "intra"
+        if gst_on:
+            default_inter = cust_state.strip().lower() != (settings.get("state_name") or "").strip().lower()
+            supply_type = st.radio(
+                "GST Type",
+                options=["intra", "inter"],
+                index=1 if default_inter else 0,
+                format_func=lambda x: "Same State (CGST + SGST)" if x == "intra" else "Other State (IGST)",
+                horizontal=True,
+            )
+
+        # Calculate grand total preview
+        sub_p, disc_p, gst_p, grand_p = 0.0, 0.0, 0.0, 0.0
+        for item in st.session_state["sale_cart"]:
+            c_l = calculate_line_amounts(item["quantity"], item["unit_price"], item["discount_pct"], item["gst_rate"], gst_on)
+            sub_p += c_l["gross"]
+            disc_p += c_l["discount_amount"]
+            gst_p += c_l["gst_amount"]
+            grand_p += c_l["line_total"]
+        grand_p = round(grand_p, 2)
+
+        st.markdown(
+            f"""
+            <div class="section-box" style="background:#f0fdfa;border-color:#99f6e4;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Subtotal:</span><span>{format_inr(sub_p, 2)}</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Discount:</span><span>-{format_inr(disc_p, 2)}</span></div>
+              {f'<div style="display:flex;justify-content:space-between;font-size:13px;"><span>GST:</span><span>{format_inr(gst_p, 2)}</span></div>' if gst_on else ''}
+              <hr style="margin:8px 0;border-color:#99f6e4;"/>
+              <div style="display:flex;justify-content:space-between;font-size:20px;font-weight:800;color:#0f766e;"><span>Grand Total:</span><span>{format_inr(grand_p, 2)}</span></div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        pmode = st.selectbox(t(lang, "payment_mode"), PAYMENT_MODES, index=1)
+        cash_p = upi_p = card_p = bank_p = 0.0
+        paid_now = grand_p
+        adv_mode = "Cash"
+
+        if pmode == "Udhar":
+            uc1, uc2 = st.columns(2)
+            paid_now = uc1.number_input("Advance / Partial Paid Now (₹)", min_value=0.0, max_value=max(0.0, grand_p), value=0.0, step=50.0)
+            adv_mode = uc2.selectbox("Advance Mode", ["Cash", "UPI", "Card", "Bank Transfer"], key="sale_adv_mode")
+            st.caption(f"Balance added to Customer Udhar: **{format_inr(max(0.0, grand_p - paid_now), 2)}**")
+        elif pmode == "Split":
+            sc1, sc2 = st.columns(2)
+            cash_p = sc1.number_input("Cash Paid (₹)", min_value=0.0, value=0.0, step=50.0)
+            upi_p = sc2.number_input("UPI Paid (₹)", min_value=0.0, value=0.0, step=50.0)
+            card_p = sc1.number_input("Card Paid (₹)", min_value=0.0, value=0.0, step=50.0)
+            bank_p = sc2.number_input("Bank Paid (₹)", min_value=0.0, value=0.0, step=50.0)
+            split_tot = round(cash_p + upi_p + card_p + bank_p, 2)
+            paid_now = min(grand_p, split_tot)
+            if split_tot > grand_p + 0.01:
+                st.warning(f"Split total ({format_inr(split_tot, 2)}) exceeds bill total ({format_inr(grand_p, 2)}). Please adjust before saving.")
+            else:
+                st.caption(f"Paid: **{format_inr(paid_now, 2)}** | Due (Udhar): **{format_inr(max(0.0, grand_p - paid_now), 2)}**")
+
+        notes = st.text_input("Bill Note (optional)", placeholder="e.g., Warranty 1 year, Home delivery")
+
+        if st.button(f"✅ {t(lang, 'save_bill')}", type="primary", use_container_width=True):
+            try:
+                sale_id, inv_no = db.create_sale(
+                    items=st.session_state["sale_cart"],
+                    sale_date=sale_date.isoformat(),
+                    customer_id=cust_id,
+                    customer_name=cust_name,
+                    customer_phone=cust_phone,
+                    payment_mode=pmode,
+                    paid_amount=paid_now,
+                    cash_paid=cash_p,
+                    upi_paid=upi_p,
+                    card_paid=card_p,
+                    bank_paid=bank_p,
+                    advance_mode=adv_mode,
+                    gst_enabled=gst_on,
+                    supply_type=supply_type,
+                    notes=notes,
+                    allow_negative_stock=allow_neg_stock,
+                )
+                st.session_state["sale_cart"] = []
+                st.session_state["last_sale_id"] = sale_id
+                st.success(f"Bill **{inv_no}** saved! Stock automatically deducted.")
+                st.rerun()
+            except ValueError as err:
+                st.error(str(err))
+
+    # ── Last Saved Bill Receipt & WhatsApp Share ──
+    if st.session_state["last_sale_id"]:
+        sale_rec, sale_items = db.get_sale_detail(int(st.session_state["last_sale_id"]))
+        if sale_rec:
+            st.divider()
+            st.subheader(f"✅ Latest Bill: {sale_rec['invoice_no']} — {format_inr(sale_rec['total_amount'], 2)}")
+            wa_url = build_whatsapp_bill_url(sale_rec, sale_items, settings)
+            receipt_html = generate_receipt_html(sale_rec, sale_items, settings)
+
+            b1, b2, b3 = st.columns(3)
+            with b1:
+                st.link_button(f"📲 {t(lang, 'share_whatsapp')}", wa_url, type="primary", use_container_width=True)
+            with b2:
+                st.download_button(
+                    f"🖨️ {t(lang, 'download_receipt')}",
+                    data=receipt_html.encode("utf-8"),
+                    file_name=f"{sale_rec['invoice_no']}.html",
+                    mime="text/html",
+                    use_container_width=True,
+                )
+            with b3:
+                if st.button("Dismiss Preview", use_container_width=True):
+                    st.session_state["last_sale_id"] = None
+                    st.rerun()
+
+            with st.expander("Preview Invoice / Receipt", expanded=True):
+                components.html(receipt_html, height=520, scrolling=True)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE 3: PURCHASE / RESTOCK ENTRY (AUTO-ADD STOCK)
+# ══════════════════════════════════════════════════════════════════════════════
+
+elif page == "purchase":
+    st.title(f"📦 {t(lang, 'nav_purchase')}")
+    st.caption("Record incoming stock from suppliers → Stock is **automatically added** & cost price updated.")
+
+    prods = db.list_products()
+    suppliers = db.list_parties("supplier")
+
+    if prods.empty:
+        st.warning("Add your products in Stock / Inventory first, then record purchases here.")
+        st.stop()
+
+    col_l, col_r = st.columns([1.2, 1.0])
+    with col_l:
+        st.markdown("### 1. Add Restocked Items")
+        prod_map = {
+            f"{r['name']}  |  Stock: {float(r['stock_qty']):g} {r['unit']}  |  Cost: {format_inr(r['cost_price'], 2)}": r
+            for _, r in prods.iterrows()
+        }
+        chosen_lbl = st.selectbox("Item to Restock", options=list(prod_map.keys()), key="pur_item_picker")
+        cp = prod_map[chosen_lbl]
+        with st.form(f"add_pur_item_form_{int(cp['id'])}", clear_on_submit=True):
+            pc1, pc2 = st.columns(2)
+            p_qty = pc1.number_input("Quantity Received", min_value=0.1, value=10.0, step=1.0)
+            p_cost = pc2.number_input("Purchase Cost / Unit (₹)", min_value=0.0, value=float(cp["cost_price"]), step=10.0)
+            if st.form_submit_button("➕ Add to Purchase Bill", type="primary", use_container_width=True):
+                st.session_state["pur_cart"].append({
+                    "product_id": int(cp["id"]),
+                    "product_name": cp["name"],
+                    "unit": cp["unit"],
+                    "quantity": p_qty,
+                    "unit_cost": p_cost,
+                    "gst_rate": float(cp["gst_rate"]),
+                })
+                st.rerun()
+
+        st.markdown("### 2. Purchase Items")
+        pur_gst_on = st.checkbox("Supplier bill includes GST", value=gst_default_on, key="pur_gst_on")
+        update_avg_cost = st.checkbox("Auto-update weighted average cost price", value=True)
+        pur_cart = st.session_state["pur_cart"]
+        p_sub, p_gst = 0.0, 0.0
+        if not pur_cart:
+            st.info("No items added yet.")
+        else:
+            for idx, it in enumerate(pur_cart):
+                lsub = it["quantity"] * it["unit_cost"]
+                lgst = (lsub * it["gst_rate"] / 100.0) if pur_gst_on else 0.0
+                p_sub += lsub
+                p_gst += lgst
+                rc1, rc2, rc3 = st.columns([3.0, 1.5, 0.6])
+                rc1.markdown(f"**{it['product_name']}**  \n<small>{it['quantity']:g} {it['unit']} × {format_inr(it['unit_cost'], 2)}" + (f" • GST {it['gst_rate']:g}%" if pur_gst_on else "") + "</small>", unsafe_allow_html=True)
+                rc2.markdown(f"**{format_inr(lsub + lgst, 2)}**")
+                if rc3.button("🗑️", key=f"rm_pur_{idx}"):
+                    pur_cart.pop(idx)
+                    st.rerun()
+
+    with col_r:
+        st.markdown("### 3. Supplier & Payment")
+        pur_date = st.date_input("Purchase Date", value=date.today(), key="pur_date_in")
+        sup_opts = {"cash_sup": "Cash / Local Supplier"}
+        sup_lookup = {}
+        for _, s in suppliers.iterrows():
+            sup_opts[str(s["id"])] = f"{s['name']} ({s['phone'] or 'No phone'})"
+            sup_lookup[str(s["id"])] = s
+
+        sel_sup = st.selectbox("Supplier", options=list(sup_opts.keys()), format_func=lambda k: sup_opts[k])
+        with st.expander("➕ Quick Add New Supplier"):
+            with st.form("quick_add_sup", clear_on_submit=True):
+                ns_name = st.text_input("Supplier Name *")
+                ns_phone = st.text_input("Mobile Number")
+                ns_gstin = st.text_input("GSTIN (optional)")
+                if st.form_submit_button("Save Supplier"):
+                    if ns_name.strip():
+                        db.add_party(ns_name, "supplier", ns_phone, "", ns_gstin, settings.get("state_name", ""))
+                        st.success(f"Added supplier: {ns_name}")
+                        st.rerun()
+                    else:
+                        st.error("Enter supplier name.")
+
+        if sel_sup == "cash_sup":
+            sup_id, sup_name = None, "Cash Supplier"
+        else:
+            sr = sup_lookup[sel_sup]
+            sup_id, sup_name = int(sr["id"]), str(sr["name"])
+
+        sup_bill_no = st.text_input("Supplier Bill / Invoice No. (optional)", placeholder="e.g., WHL-204")
+        p_grand = round(p_sub + p_gst, 2)
+
+        st.markdown(
+            f"""
+            <div class="section-box" style="background:#eff6ff;border-color:#bfdbfe;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Subtotal:</span><span>{format_inr(p_sub, 2)}</span></div>
+              {f'<div style="display:flex;justify-content:space-between;font-size:13px;"><span>Input GST:</span><span>{format_inr(p_gst, 2)}</span></div>' if pur_gst_on else ''}
+              <hr style="margin:8px 0;border-color:#bfdbfe;"/>
+              <div style="display:flex;justify-content:space-between;font-size:20px;font-weight:800;color:#1d4ed8;"><span>Total Purchase:</span><span>{format_inr(p_grand, 2)}</span></div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        p_mode = st.selectbox("Payment Mode", ["Cash", "UPI", "Bank Transfer", "Card", "Udhar"], key="pur_pmode")
+        p_paid = p_grand
+        if p_mode == "Udhar":
+            p_paid = st.number_input("Paid Now to Supplier (₹)", min_value=0.0, max_value=max(0.0, p_grand), value=0.0, step=100.0)
+            st.caption(f"Added to Supplier Payable (Dena Hai): **{format_inr(max(0.0, p_grand - p_paid), 2)}**  \n<small>Tip: For exact Cash Galla tracking, leave Paid Now at ₹0 and log the cash/UPI payment in Party Khata → Suppliers.</small>", unsafe_allow_html=True)
+
+        p_note = st.text_input("Note (optional)", key="pur_note")
+
+        if st.button(f"✅ {t(lang, 'save_purchase')}", type="primary", use_container_width=True):
+            try:
+                _pid, bill_no = db.create_purchase(
+                    items=st.session_state["pur_cart"],
+                    purchase_date=pur_date.isoformat(),
+                    supplier_id=sup_id,
+                    supplier_name=sup_name,
+                    supplier_bill_no=sup_bill_no,
+                    payment_mode=p_mode,
+                    paid_amount=p_paid,
+                    gst_enabled=pur_gst_on,
+                    update_cost_price=update_avg_cost,
+                    notes=p_note,
+                )
+                st.session_state["pur_cart"] = []
+                st.success(f"Purchase **{bill_no}** saved! Stock has been added automatically.")
+                st.rerun()
+            except ValueError as err:
+                st.error(str(err))
+
+    # Recent purchases
+    st.divider()
+    st.subheader("Recent Purchase Bills")
+    p_df = db.get_purchases_df(include_cancelled=True)
+    if p_df.empty:
+        st.info(t(lang, "no_data"))
+    else:
+        st.dataframe(
+            p_df[["bill_no", "supplier_bill_no", "purchase_date", "supplier_name", "total_amount", "paid_amount", "due_amount", "payment_mode", "status"]],
+            hide_index=True,
+            use_container_width=True,
+        )
+        active_p = p_df[p_df["status"] == "active"]
+        if not active_p.empty:
+            with st.expander("Cancel a Purchase Bill (reverses stock)"):
+                cancel_opts = {int(r["id"]): f"{r['bill_no']} — {r['supplier_name']} ({format_inr(r['total_amount'], 2)})" for _, r in active_p.iterrows()}
+                cp_id = st.selectbox("Select Purchase Bill", list(cancel_opts.keys()), format_func=lambda k: cancel_opts[k])
+                if st.button("Cancel Selected Purchase", type="secondary"):
+                    db.cancel_purchase(cp_id)
+                    st.success("Purchase cancelled and stock reversed.")
+                    st.rerun()
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE 4: STOCK / INVENTORY MANAGEMENT
+# ══════════════════════════════════════════════════════════════════════════════
+
+elif page == "stock":
+    st.title(f"📋 {t(lang, 'nav_stock')}")
+    tab_list, tab_add, tab_edit, tab_adj, tab_log, tab_imp = st.tabs([
+        "All Stock", "➕ Add Item", "✏️ Edit Item", "🔄 Adjust Stock", "📜 Stock Log", "📤 Import CSV/Excel"
+    ])
+
+    prods = db.list_products()
+
+    with tab_list:
+        if prods.empty:
+            st.info("No items yet. Use the 'Add Item' tab or 'Import CSV/Excel'.")
+        else:
+            sc1, sc2, sc3 = st.columns([2, 1.2, 1.2])
+            search = sc1.text_input("🔍 Search item or SKU")
+            cat_filter = sc2.selectbox("Category", ["All"] + sorted(prods["category"].dropna().unique().tolist()))
+            status_filter = sc3.selectbox("Stock Status", ["All", "Low Stock", "Out of Stock", "In Stock"])
+
+            view = prods.copy()
+            view["Stock Value"] = (view["stock_qty"] * view["cost_price"]).round(2)
+            view["Margin %"] = view.apply(
+                lambda r: round((r["selling_price"] - r["cost_price"]) / r["selling_price"] * 100, 1) if r["selling_price"] > 0 else 0.0,
+                axis=1,
+            )
+            view["Status"] = view.apply(
+                lambda r: "🔴 Out" if r["stock_qty"] <= 0 else ("🟡 Low" if r["stock_qty"] <= r["low_stock_limit"] else "🟢 OK"),
+                axis=1,
+            )
+            if search.strip():
+                q = search.strip().lower()
+                view = view[view["name"].str.lower().str.contains(q, na=False) | view["sku"].fillna("").str.lower().str.contains(q, na=False)]
+            if cat_filter != "All":
+                view = view[view["category"] == cat_filter]
+            if status_filter == "Low Stock":
+                view = view[(view["stock_qty"] > 0) & (view["stock_qty"] <= view["low_stock_limit"])]
+            elif status_filter == "Out of Stock":
+                view = view[view["stock_qty"] <= 0]
+            elif status_filter == "In Stock":
+                view = view[view["stock_qty"] > view["low_stock_limit"]]
+
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Items Shown", len(view))
+            m2.metric("Total Units", f"{view['stock_qty'].sum():,.0f}")
+            m3.metric("Stock Value (at Cost)", format_inr(view["Stock Value"].sum()))
+
+            cols_show = ["name", "sku", "category", "stock_qty", "unit", "low_stock_limit", "cost_price", "selling_price", "Margin %", "gst_rate", "Stock Value", "Status"]
+            st.dataframe(view[cols_show], hide_index=True, use_container_width=True)
+
+    with tab_add:
+        with st.form("add_product_form", clear_on_submit=True):
+            a1, a2 = st.columns(2)
+            p_name = a1.text_input("Item Name *")
+            p_cat = a2.selectbox("Category", PRODUCT_CATEGORIES)
+            p_unit = a1.selectbox("Unit", UNITS)
+            p_sku = a2.text_input("SKU / Barcode (optional)")
+            p_cost = a1.number_input("Purchase Cost (₹) *", min_value=0.0, step=10.0)
+            p_sell = a2.number_input("Selling Price / MRP (₹) *", min_value=0.0, step=10.0)
+            p_qty = a1.number_input("Opening Stock Qty", min_value=0.0, value=0.0, step=1.0)
+            p_low = a2.number_input("Low Stock Alert Limit", min_value=0.0, value=5.0, step=1.0)
+            p_gst = a1.selectbox("GST Rate (%)", GST_SLABS, index=3)
+            p_hsn = a2.text_input("HSN Code (optional)")
+            if st.form_submit_button(f"➕ {t(lang, 'add_item')}", type="primary"):
+                if not p_name.strip():
+                    st.error("Please enter an item name.")
+                else:
+                    db.add_product(p_name, p_cat, p_unit, p_cost, p_sell, p_qty, p_low, p_gst, p_hsn, p_sku)
+                    st.success(f"Added **{p_name}** to inventory!")
+                    st.rerun()
+
+    with tab_edit:
+        if prods.empty:
+            st.info("No items to edit.")
+        else:
+            sel_id = st.selectbox("Select Item to Edit", prods["id"].tolist(), format_func=lambda i: prods.loc[prods["id"] == i, "name"].values[0])
+            row = prods[prods["id"] == sel_id].iloc[0]
+            with st.form("edit_prod_form"):
+                e1, e2 = st.columns(2)
+                e_name = e1.text_input("Item Name", value=str(row["name"]))
+                e_cat = e2.selectbox("Category", PRODUCT_CATEGORIES, index=PRODUCT_CATEGORIES.index(row["category"]) if row["category"] in PRODUCT_CATEGORIES else len(PRODUCT_CATEGORIES) - 1)
+                e_cost = e1.number_input("Purchase Cost (₹)", min_value=0.0, value=float(row["cost_price"]), step=10.0)
+                e_sell = e2.number_input("Selling Price (₹)", min_value=0.0, value=float(row["selling_price"]), step=10.0)
+                e_low = e1.number_input("Low Stock Alert Limit", min_value=0.0, value=float(row["low_stock_limit"]), step=1.0)
+                gst_choices = list(GST_SLABS)
+                cur_gst = float(row["gst_rate"] or 0)
+                if cur_gst not in gst_choices:
+                    gst_choices.append(cur_gst)
+                    gst_choices.sort()
+                e_gst = e2.selectbox("GST Rate (%)", gst_choices, index=gst_choices.index(cur_gst))
+                e_hsn = e1.text_input("HSN Code", value=str(row["hsn_code"] or ""))
+                e_sku = e2.text_input("SKU / Barcode", value=str(row["sku"] or ""))
+                if st.form_submit_button("💾 Update Item", type="primary"):
+                    db.update_product(int(sel_id), {
+                        "name": e_name.strip(), "category": e_cat, "cost_price": e_cost,
+                        "selling_price": e_sell, "low_stock_limit": e_low, "gst_rate": float(e_gst),
+                        "hsn_code": e_hsn.strip(), "sku": e_sku.strip(),
+                    })
+                    st.success("Item updated!")
+                    st.rerun()
+
+    with tab_adj:
+        if prods.empty:
+            st.info("No items to adjust.")
+        else:
+            st.caption("Use this when stock is damaged, expired, returned, or physically recounted.")
+            with st.form("adj_stock_form", clear_on_submit=True):
+                adj_pid = st.selectbox("Item", prods["id"].tolist(), format_func=lambda i: f"{prods.loc[prods['id'] == i, 'name'].values[0]} (Current: {float(prods.loc[prods['id'] == i, 'stock_qty'].values[0]):g})")
+                adj_type = st.selectbox("Adjustment Reason", ["ADJUST_IN (+ Add)", "ADJUST_OUT (− Remove)", "DAMAGED (− Remove)", "EXPIRED (− Remove)", "PERSONAL_USE (− Remove)", "RETURN (+ Add)"])
+                adj_qty = st.number_input("Quantity", min_value=0.1, value=1.0, step=1.0)
+                adj_note = st.text_input("Reason / Note", placeholder="e.g., Broken box during delivery")
+                if st.form_submit_button("Apply Stock Adjustment", type="primary"):
+                    code = adj_type.split(" ")[0]
+                    signed = adj_qty if "+ Add" in adj_type else -adj_qty
+                    new_q = db.adjust_stock(int(adj_pid), signed, code, adj_note)
+                    st.success(f"Stock updated! New balance: **{new_q:g}**")
+                    st.rerun()
+
+    with tab_log:
+        mov = db.get_stock_movements(limit=200)
+        if mov.empty:
+            st.info(t(lang, "no_data"))
+        else:
+            st.dataframe(
+                mov[["movement_date", "product_name", "movement_type", "quantity_change", "balance_after", "ref_no", "notes"]],
+                hide_index=True,
+                use_container_width=True,
+            )
+
+    with tab_imp:
+        st.caption("Upload an existing CSV or Excel file with columns: `name, category, unit, cost_price, selling_price, stock_qty, low_stock_limit, gst_rate, hsn_code, sku`.")
+        sample_csv = (
+            "name,category,unit,cost_price,selling_price,stock_qty,low_stock_limit,gst_rate,hsn_code,sku\n"
+            "LED Tubelight 20W,Electrical,pcs,160,240,25,8,18,9405,EL-101\n"
+            "Power Bank 10000mAh,Electronics & Accessories,pcs,650,1099,12,5,18,8507,EA-101\n"
+        )
+        st.download_button("📥 Download Sample CSV Template", sample_csv.encode("utf-8"), file_name="stock_import_template.csv", mime="text/csv")
+        up = st.file_uploader("Upload CSV or Excel (.xlsx)", type=["csv", "xlsx"])
+        if up is not None:
+            try:
+                imp_df = pd.read_csv(up) if up.name.lower().endswith(".csv") else pd.read_excel(up)
+                st.dataframe(imp_df.head(10), use_container_width=True)
+                if st.button("Import Items Now", type="primary"):
+                    added, updated = db.bulk_import_products(imp_df)
+                    st.success(f"Done! Added **{added}** new items, updated **{updated}** existing items.")
+                    st.rerun()
+            except Exception as err:
+                st.error(f"Could not read file: {err}")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE 5: PARTY KHATA (CUSTOMERS & SUPPLIERS UDHAR)
+# ══════════════════════════════════════════════════════════════════════════════
+
+elif page == "khata":
+    st.title(f"📒 {t(lang, 'nav_khata')}")
+    tab_cust, tab_sup, tab_addp = st.tabs(["👥 Customers (Lena Hai)", "🚚 Suppliers (Dena Hai)", "➕ Add Party"])
+
+    for tab_obj, ptype, title_lbl, dir_lbl in [
+        (tab_cust, "customer", "To Collect (Udhar)", "Receive Payment (Jama)"),
+        (tab_sup, "supplier", "To Pay (Suppliers)", "Pay Supplier (Jama)"),
+    ]:
+        with tab_obj:
+            bal_df = db.get_party_balances(ptype)
+            if bal_df.empty:
+                st.info("No parties added yet.")
+            else:
+                tot_due = float(bal_df.loc[bal_df["balance_due"] > 0, "balance_due"].sum())
+                kpi_card(title_lbl, format_inr(tot_due, 2), f"{len(bal_df)} total {ptype}s", "#dc2626" if tot_due > 0 else "#16a34a")
+
+                st.dataframe(
+                    bal_df[["name", "phone", "total_business", "payments_settled", "balance_due"]],
+                    hide_index=True,
+                    use_container_width=True,
+                )
+
+                st.markdown(f"#### {dir_lbl}")
+                sel_pid = st.selectbox(
+                    f"Select {ptype.title()}",
+                    bal_df["id"].tolist(),
+                    format_func=lambda i: f"{bal_df.loc[bal_df['id'] == i, 'name'].values[0]} (Due: {format_inr(bal_df.loc[bal_df['id'] == i, 'balance_due'].values[0], 2)})",
+                    key=f"sel_party_{ptype}",
+                )
+                p_row = bal_df[bal_df["id"] == sel_pid].iloc[0]
+
+                pc1, pc2 = st.columns([1.2, 1.0])
+                with pc1:
+                    with st.form(f"pay_form_{ptype}", clear_on_submit=True):
+                        amt = st.number_input("Amount (₹)", min_value=1.0, value=max(1.0, float(p_row["balance_due"])), step=100.0)
+                        pm = st.selectbox("Payment Mode", ["Cash", "UPI", "Bank Transfer", "Card"])
+                        pdt = st.date_input("Date", value=date.today())
+                        pnote = st.text_input("Note / Ref", placeholder="e.g., GPay ref or cash received")
+                        if st.form_submit_button(f"💾 {t(lang, 'record_payment')}", type="primary", use_container_width=True):
+                            db.record_payment(int(sel_pid), ptype, amt, pm, pdt.isoformat(), pnote)
+                            st.success(f"Payment of {format_inr(amt, 2)} recorded!")
+                            st.rerun()
+
+                with pc2:
+                    if ptype == "customer" and float(p_row["balance_due"]) > 0.01:
+                        wa_rem = build_whatsapp_reminder_url(p_row["name"], p_row["phone"], float(p_row["balance_due"]), settings)
+                        st.markdown("##### Remind Customer")
+                        st.link_button(f"📲 {t(lang, 'send_reminder')}", wa_rem, type="primary", use_container_width=True)
+                    ledger = db.get_party_ledger(int(sel_pid))
+                    st.markdown(f"##### Ledger ({p_row['name']})")
+                    if ledger:
+                        st.dataframe(pd.DataFrame(ledger), hide_index=True, use_container_width=True)
+                    else:
+                        st.info("No transactions yet for this party.")
+
+    with tab_addp:
+        with st.form("add_party_full", clear_on_submit=True):
+            pt = st.radio("Party Type", ["customer", "supplier"], horizontal=True, format_func=lambda x: "Customer (Lena Hai)" if x == "customer" else "Supplier (Dena Hai)")
+            a1, a2 = st.columns(2)
+            nm = a1.text_input("Name *")
+            ph = a2.text_input("Mobile Number (WhatsApp)")
+            addr = a1.text_input("Address / Area")
+            st_nm = a2.selectbox("State", INDIAN_STATES, index=INDIAN_STATES.index(settings.get("state_name", "Rajasthan")) if settings.get("state_name") in INDIAN_STATES else 0)
+            gstin_v = a1.text_input("GSTIN (optional)")
+            op_bal = a2.number_input("Opening Due Balance (₹)", min_value=0.0, value=0.0, step=100.0)
+            if st.form_submit_button(f"➕ {t(lang, 'add_party')}", type="primary"):
+                if nm.strip():
+                    db.add_party(nm, pt, ph, addr, gstin_v, st_nm, op_bal)
+                    st.success(f"Added **{nm}**!")
+                    st.rerun()
+                else:
+                    st.error("Please enter party name.")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE 6: EXPENSES & DAILY CASHBOOK (KHARCHA / GALLA)
+# ══════════════════════════════════════════════════════════════════════════════
+
+elif page == "expenses":
+    st.title(f"💸 {t(lang, 'nav_expenses')}")
+    sel_day = st.date_input("Select Day for Cashbook (Galla)", value=date.today())
+    cb = db.get_daily_cashbook(sel_day.isoformat())
+
+    g1, g2, g3, g4 = st.columns(4)
+    g1.metric("Expected Cash in Galla", format_inr(cb["expected_cash"], 2), f"Opening: {format_inr(cb['opening_cash'])}")
+    g2.metric("Cash Sales + Jama In", format_inr(cb["cash_sales"] + cb["cash_jama_in"], 2))
+    g3.metric("UPI / Card / Bank", format_inr(cb["upi_sales"] + cb["card_sales"] + cb["bank_sales"], 2), f"UPI Jama: {format_inr(cb['upi_jama_in'])}")
+    g4.metric("Day Net Profit", format_inr(cb["net_profit"], 2), f"Expenses: {format_inr(cb['total_expenses'])}")
+
+    st.caption(
+        f"Formula: Opening Cash ({format_inr(cb['opening_cash'])}) + Cash Sales ({format_inr(cb['cash_sales'])}) "
+        f"+ Cash Jama ({format_inr(cb['cash_jama_in'])}) − Cash Expenses ({format_inr(cb['cash_expenses'])}) "
+        f"− Cash Purchases ({format_inr(cb['cash_purchases'])}) − Supplier Cash Paid ({format_inr(cb['cash_paid_supp'])})"
+    )
+    st.divider()
+
+    col_e1, col_e2 = st.columns([1.0, 1.3])
+    with col_e1:
+        st.subheader(f"➕ {t(lang, 'add_expense')}")
+        with st.form("add_expense_form", clear_on_submit=True):
+            e_date = st.date_input("Date", value=sel_day)
+            e_cat = st.selectbox("Category", EXPENSE_CATEGORIES)
+            e_amt = st.number_input("Amount (₹)", min_value=1.0, step=50.0)
+            e_mode = st.selectbox("Paid From", ["Cash", "UPI", "Bank Transfer", "Card"])
+            e_desc = st.text_input("Description", placeholder="e.g., Shop chai, tempo bhada")
+            if st.form_submit_button("Save Expense", type="primary", use_container_width=True):
+                db.add_expense(e_cat, e_amt, e_mode, e_date.isoformat(), e_desc)
+                st.success(f"Expense of {format_inr(e_amt, 2)} saved!")
+                st.rerun()
+
+    with col_e2:
+        st.subheader("Recent Expenses (Last 30 Days)")
+        e_start = (date.today() - timedelta(days=30)).isoformat()
+        exp_df = db.get_expenses_df(e_start, date.today().isoformat())
+        if exp_df.empty:
+            st.info(t(lang, "no_data"))
+        else:
+            st.dataframe(exp_df[["expense_date", "category", "amount", "payment_mode", "description"]], hide_index=True, use_container_width=True)
+            with st.expander("Delete an Expense Entry"):
+                d_opts = {int(r["id"]): f"{r['expense_date']} • {r['category']} — {format_inr(r['amount'], 2)} ({r['description']})" for _, r in exp_df.iterrows()}
+                del_id = st.selectbox("Select Entry", list(d_opts.keys()), format_func=lambda k: d_opts[k])
+                if st.button("Delete Selected Expense"):
+                    db.delete_expense(del_id)
+                    st.success("Expense deleted.")
+                    st.rerun()
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE 7: REPORTS, GST SUMMARY, BILL HISTORY & EXCEL EXPORT
+# ══════════════════════════════════════════════════════════════════════════════
+
+elif page == "reports":
+    st.title(f"📊 {t(lang, 'nav_reports')}")
+
+    fy_opts = get_fy_options()
+    fc1, fc2, fc3 = st.columns([1.4, 1, 1])
+    range_mode = fc1.selectbox("Period", ["All Dates"] + list(fy_opts.keys()) + ["Custom Range"])
+    if range_mode == "All Dates":
+        r_start, r_end = None, None
+    elif range_mode in fy_opts:
+        s_d, e_d = fy_opts[range_mode]
+        r_start, r_end = s_d.isoformat(), e_d.isoformat()
+    else:
+        r_start = fc2.date_input("From", value=date.today() - timedelta(days=30)).isoformat()
+        r_end = fc3.date_input("To", value=date.today()).isoformat()
+
+    excel_bytes = reports.generate_business_excel(r_start, r_end)
+    st.download_button(
+        f"📥 {t(lang, 'export_excel')}",
+        data=excel_bytes,
+        file_name=f"VyaparDesk_Report_{date.today().isoformat()}.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        type="primary",
+    )
+
+    sales_df = db.get_sales_df(r_start, r_end, include_cancelled=True)
+    active_sales = sales_df[sales_df["status"] == "active"] if not sales_df.empty else pd.DataFrame()
+    sale_items_df = db.get_sale_items_df(r_start, r_end)
+    exp_df = db.get_expenses_df(r_start, r_end)
+
+    tot_rev = float(active_sales["total_amount"].sum()) if not active_sales.empty else 0.0
+    tot_gp = float(active_sales["gross_profit"].sum()) if not active_sales.empty else 0.0
+    tot_exp = float(exp_df["amount"].sum()) if not exp_df.empty else 0.0
+    tot_net = tot_gp - tot_exp
+    tot_gst = float(active_sales["cgst_amount"].sum() + active_sales["sgst_amount"].sum() + active_sales["igst_amount"].sum()) if not active_sales.empty else 0.0
+
+    rk1, rk2, rk3, rk4 = st.columns(4)
+    rk1.metric("Total Sales", format_inr(tot_rev), f"{len(active_sales)} active bills")
+    rk2.metric("Gross Profit (ex-GST)", format_inr(tot_gp))
+    rk3.metric("Total Expenses", format_inr(tot_exp))
+    rk4.metric("Net Profit", format_inr(tot_net), f"GST Collected: {format_inr(tot_gst)}")
+
+    rt1, rt2, rt3, rt4 = st.tabs(["📈 Trends & Top Items", "🔄 Reorder & Dead Stock", "🧾 Sales History & Receipts", "🏛️ GST Summary"])
+
+    with rt1:
+        if active_sales.empty:
+            st.info(t(lang, "no_data"))
+        else:
+            df_t = active_sales.copy()
+            df_t["month"] = df_t["sale_date"].str[:7]
+            m_agg = df_t.groupby("month", as_index=False).agg(Sales=("total_amount", "sum"), Gross_Profit=("gross_profit", "sum"))
+            if not exp_df.empty:
+                e_t = exp_df.copy()
+                e_t["month"] = e_t["expense_date"].str[:7]
+                e_agg = e_t.groupby("month", as_index=False).agg(Expenses=("amount", "sum"))
+                m_agg = m_agg.merge(e_agg, on="month", how="outer").fillna(0.0).sort_values("month")
+            else:
+                m_agg["Expenses"] = 0.0
+            m_agg["Net_Profit"] = m_agg["Gross_Profit"] - m_agg["Expenses"]
+
+            fig_m = go.Figure()
+            fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Sales"], name="Sales (₹)", marker_color="#0f766e"))
+            fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Expenses"], name="Expenses (₹)", marker_color="#ef4444"))
+            fig_m.add_trace(go.Scatter(x=m_agg["month"], y=m_agg["Net_Profit"], name="Net Profit (₹)", mode="lines+markers", line=dict(color="#2563eb", width=3)))
+            fig_m.update_layout(barmode="group", height=320, margin=dict(l=10, r=10, t=20, b=10), yaxis_title="₹")
+            st.plotly_chart(fig_m, use_container_width=True)
+
+            c_p1, c_p2 = st.columns(2)
+            with c_p1:
+                st.subheader("Payment Mode Split")
+                pm_agg = active_sales.groupby("payment_mode", as_index=False)["total_amount"].sum()
+                fig_pm = px.pie(pm_agg, values="total_amount", names="payment_mode", hole=0.45, color_discrete_sequence=px.colors.qualitative.Set2)
+                fig_pm.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10))
+                st.plotly_chart(fig_pm, use_container_width=True)
+
+            with c_p2:
+                st.subheader(t(lang, "top_items_title"))
+                if not sale_items_df.empty:
+                    top_i = (
+                        sale_items_df.groupby("product_name", as_index=False)
+                        .agg(Qty=("quantity", "sum"), Revenue=("line_total", "sum"))
+                        .sort_values("Revenue", ascending=False)
+                        .head(10)
+                    )
+                    st.dataframe(top_i, hide_index=True, use_container_width=True)
+
+    with rt2:
+        st.subheader(f"📦 {t(lang, 'reorder_title')}")
+        reord = db.get_reorder_suggestions(lookback_days=30, target_cover_days=21)
+        if reord.empty:
+            st.success("No urgent reorders needed right now! 🎉")
+        else:
+            st.caption("Based on your last 30 days of sales — suggested order qty covers ~3 weeks of demand.")
+            st.dataframe(reord, hide_index=True, use_container_width=True)
+            st.metric("Estimated Restock Budget", format_inr(reord["Est. Order Cost"].sum()))
+
+        st.divider()
+        st.subheader(f"🐢 {t(lang, 'dead_stock_title')}")
+        dead = db.get_dead_stock(days=45)
+        if dead.empty:
+            st.success("Great! Every stocked item has sold in the last 45 days.")
+        else:
+            st.dataframe(dead, hide_index=True, use_container_width=True)
+
+    with rt3:
+        if sales_df.empty:
+            st.info(t(lang, "no_data"))
+        else:
+            st.dataframe(
+                sales_df[["invoice_no", "sale_date", "customer_name", "payment_mode", "total_amount", "paid_amount", "due_amount", "gross_profit", "status"]],
+                hide_index=True,
+                use_container_width=True,
+            )
+            sel_sid = st.selectbox(
+                "Select a Bill to View Receipt / WhatsApp / Cancel",
+                sales_df["id"].tolist(),
+                format_func=lambda i: f"{sales_df.loc[sales_df['id'] == i, 'invoice_no'].values[0]} — {sales_df.loc[sales_df['id'] == i, 'customer_name'].values[0]} ({format_inr(sales_df.loc[sales_df['id'] == i, 'total_amount'].values[0], 2)}) [{sales_df.loc[sales_df['id'] == i, 'status'].values[0]}]",
+            )
+            s_rec, s_its = db.get_sale_detail(int(sel_sid))
+            if s_rec:
+                r_html = generate_receipt_html(s_rec, s_its, settings)
+                w_url = build_whatsapp_bill_url(s_rec, s_its, settings)
+                bc1, bc2, bc3 = st.columns(3)
+                bc1.link_button(f"📲 {t(lang, 'share_whatsapp')}", w_url, use_container_width=True)
+                bc2.download_button(f"🖨️ {t(lang, 'download_receipt')}", r_html.encode("utf-8"), f"{s_rec['invoice_no']}.html", "text/html", use_container_width=True)
+                if s_rec["status"] == "active":
+                    if bc3.button("❌ Cancel Bill & Restore Stock", use_container_width=True):
+                        db.cancel_sale(int(sel_sid))
+                        st.success(f"Bill {s_rec['invoice_no']} cancelled and stock restored!")
+                        st.rerun()
+                with st.expander("Preview Invoice"):
+                    components.html(r_html, height=460, scrolling=True)
+
+    with rt4:
+        st.caption("HSN & GST Slab Summary (share directly or via Excel export with your CA).")
+        if sale_items_df.empty:
+            st.info(t(lang, "no_data"))
+        else:
+            df_g = sale_items_df.copy()
+            df_g["CGST"] = df_g.apply(lambda r: 0.0 if r["supply_type"] == "inter" else round(float(r["gst_amount"]) / 2, 2), axis=1)
+            df_g["SGST"] = df_g.apply(lambda r: 0.0 if r["supply_type"] == "inter" else round(float(r["gst_amount"]) - r["CGST"], 2), axis=1)
+            df_g["IGST"] = df_g.apply(lambda r: float(r["gst_amount"]) if r["supply_type"] == "inter" else 0.0, axis=1)
+            gsum = (
+                df_g.groupby(["gst_rate", "hsn_code"], dropna=False, as_index=False)
+                .agg(Taxable=("taxable_amount", "sum"), CGST=("CGST", "sum"), SGST=("SGST", "sum"), IGST=("IGST", "sum"), Total_GST=("gst_amount", "sum"))
+            )
+            st.dataframe(gsum, hide_index=True, use_container_width=True)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PAGE 8: SETTINGS, PIN LOCK & BACKUP/RESTORE
+# ══════════════════════════════════════════════════════════════════════════════
+
+elif page == "settings":
+    st.title(f"⚙️ {t(lang, 'nav_settings')}")
+
+    st.subheader("Shop Profile & Invoice Settings")
+    with st.form("shop_settings_form"):
+        s1, s2 = st.columns(2)
+        shop_name = s1.text_input("Shop / Business Name", value=settings.get("shop_name", ""))
+        owner_name = s2.text_input("Owner Name", value=settings.get("owner_name", ""))
+        shop_phone = s1.text_input("Shop Phone Number", value=settings.get("shop_phone", ""))
+        upi_id = s2.text_input("UPI ID (for Bills & Udhar Reminders)", value=settings.get("upi_id", ""))
+        shop_addr = st.text_input("Shop Address", value=settings.get("shop_address", ""))
+        s3, s4 = st.columns(2)
+        cur_state = settings.get("state_name", "Rajasthan")
+        st_name = s3.selectbox("Home State", INDIAN_STATES, index=INDIAN_STATES.index(cur_state) if cur_state in INDIAN_STATES else 0)
+        opening_cash = s4.number_input("Daily Opening Cash in Galla (₹)", min_value=0.0, value=float(settings.get("opening_cash") or 0), step=500.0)
+        gst_en = s3.checkbox("Enable GST by default on bills", value=gst_default_on)
+        gstin_val = s4.text_input("Shop GSTIN (optional)", value=settings.get("gstin", ""))
+        inv_pref = s3.text_input("Invoice Prefix", value=settings.get("invoice_prefix", "INV"))
+        allow_neg = s4.checkbox("Allow billing even if stock is 0 (negative stock)", value=allow_neg_stock)
+
+        if st.form_submit_button("💾 Save Settings", type="primary"):
+            db.update_settings({
+                "shop_name": shop_name.strip(),
+                "owner_name": owner_name.strip(),
+                "shop_phone": shop_phone.strip(),
+                "upi_id": upi_id.strip(),
+                "shop_address": shop_addr.strip(),
+                "state_name": st_name,
+                "opening_cash": str(opening_cash),
+                "gst_enabled": "1" if gst_en else "0",
+                "gstin": gstin_val.strip(),
+                "invoice_prefix": inv_pref.strip() or "INV",
+                "allow_negative_stock": "1" if allow_neg else "0",
+            })
+            st.success("Shop settings saved!")
+            st.rerun()
+
+    st.divider()
+    st.subheader("🔒 Optional Shop PIN Lock")
+    with st.form("pin_settings_form"):
+        pin_on = st.checkbox("Lock app with a PIN on open", value=settings.get("pin_enabled") == "1")
+        new_pin = st.text_input("Set / Change 4-digit PIN (leave blank to keep current)", type="password", max_chars=8)
+        if st.form_submit_button("Update PIN Settings"):
+            upd = {"pin_enabled": "1" if pin_on else "0"}
+            if new_pin.strip():
+                upd["pin_hash"] = hash_pin(new_pin)
+            elif pin_on and not settings.get("pin_hash"):
+                st.error("Please enter a PIN before enabling PIN lock.")
+                st.stop()
+            db.update_settings(upd)
+            st.session_state["pin_unlocked"] = True
+            st.success("PIN settings updated!")
+
+    st.divider()
+    st.subheader("💾 Backup & Restore Data")
+    st.caption(t(lang, "cloud_note"))
+    bk1, bk2 = st.columns(2)
+    with bk1:
+        backup_json = db.export_backup_json()
+        st.download_button(
+            f"⬇️ {t(lang, 'backup_data')}",
+            data=backup_json.encode("utf-8"),
+            file_name=f"VyaparDesk_Backup_{date.today().isoformat()}.json",
+            mime="application/json",
+            type="primary",
+            use_container_width=True,
+        )
+    with bk2:
+        restore_file = st.file_uploader(t(lang, "restore_data"), type=["json"])
+        if restore_file is not None:
+            if st.button("⚠️ Restore This Backup (replaces current data)", use_container_width=True):
+                try:
+                    counts = db.restore_backup_json(restore_file.getvalue().decode("utf-8"))
+                    st.success(f"Backup restored! Records loaded: {sum(counts.values())}")
+                    st.rerun()
+                except Exception as err:
+                    st.error(f"Restore failed: {err}")
+
+    st.divider()
+    st.subheader("🧹 Reset / Clear Sample Data")
+    with st.expander("Clear all bills, stock, parties & expenses to start fresh"):
+        st.warning("Download a Backup JSON above first if you want to keep any records!")
+        confirm = st.checkbox("Yes, I want to permanently clear all current records and start fresh.")
+        if st.button("Clear All Data Now", disabled=not confirm):
+            db.clear_all_data(keep_settings=True)
+            st.session_state["sale_cart"] = []
+            st.session_state["pur_cart"] = []
+            st.session_state["last_sale_id"] = None
+            st.success("All records cleared! You can now add your real shop items and start billing.")
+            st.rerun()
+        if st.button("Load Sample Demo Data Again"):
+            db.clear_all_data(keep_settings=True)
+            db.seed_demo_data()
+            st.success("Sample Indian shop data loaded!")
+            st.rerun()
