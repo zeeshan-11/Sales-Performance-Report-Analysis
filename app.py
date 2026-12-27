@@ -352,15 +352,34 @@ def build_theme_css(dark: bool) -> str:
 
   /* ── PREMIUM INTERACTIVE SIDEBAR ── */
   @media (min-width: 768px) {{
-    section[data-testid="stSidebar"] {{
+    section[data-testid="stSidebar"][aria-expanded="true"] {{
       min-width: 295px !important;
       max-width: 310px !important;
+      width: 300px !important;
     }}
+    section[data-testid="stSidebar"][aria-expanded="false"] {{
+      min-width: 0 !important;
+      max-width: 0 !important;
+      width: 0 !important;
+      margin-left: 0 !important;
+      padding: 0 !important;
+      border-right: none !important;
+      box-shadow: none !important;
+      overflow: hidden !important;
+    }}
+  }}
+  /* Let dashboard expand cleanly when sidebar is collapsed */
+  .block-container {{
+    max-width: 100% !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+    transition: padding 0.2s ease;
   }}
   section[data-testid="stSidebar"] {{
     background: {v['sb_bg']} !important;
     border-right: 1px solid {v['border']} !important;
     box-shadow: {v['shadow']};
+    transition: width 0.2s ease, min-width 0.2s ease, max-width 0.2s ease;
   }}
   section[data-testid="stSidebar"] > div:first-child {{
     padding: 1rem 0.95rem 1.4rem 0.95rem !important;
