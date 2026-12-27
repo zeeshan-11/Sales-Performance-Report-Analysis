@@ -37,70 +37,11 @@ from utils import (
 # ── PAGE SETUP & THEME ────────────────────────────────────────────────────────
 
 st.set_page_config(
-    page_title="VyaparDesk — Sales, Stock & Khata",
+    page_title="Apna business — Sales, Stock & Khata",
     page_icon="🏪",
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
-CUSTOM_CSS = """
-<style>
-  .kpi-card {
-    background: #ffffff;
-    border-radius: 14px;
-    padding: 16px 18px;
-    border: 1px solid #e2e8f0;
-    border-left: 5px solid #0f766e;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    margin-bottom: 10px;
-  }
-  .kpi-label {
-    font-size: 12px;
-    font-weight: 700;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-  .kpi-value {
-    font-size: 26px;
-    font-weight: 800;
-    color: #0f172a;
-    margin-top: 4px;
-    line-height: 1.2;
-  }
-  .kpi-sub {
-    font-size: 12px;
-    color: #475569;
-    margin-top: 4px;
-  }
-  .status-banner {
-    background: #fef3c7;
-    border: 1px solid #fcd34d;
-    color: #92400e;
-    padding: 10px 14px;
-    border-radius: 10px;
-    font-size: 13px;
-    margin-bottom: 12px;
-  }
-  .section-box {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 12px;
-  }
-  div.stButton > button {
-    border-radius: 10px;
-    font-weight: 600;
-  }
-  div.stLinkButton > a {
-    border-radius: 10px;
-    font-weight: 700;
-    text-align: center;
-  }
-</style>
-"""
-st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 # ── INITIALIZE DB & SESSION STATE ─────────────────────────────────────────────
 
@@ -119,8 +60,468 @@ if "nav_page" not in st.session_state:
 
 settings = db.get_settings()
 lang = settings.get("language", "en")
+theme_mode = settings.get("theme_mode", "light")
+if theme_mode not in ("light", "dark"):
+    theme_mode = "light"
+is_dark = theme_mode == "dark"
 gst_default_on = settings.get("gst_enabled", "1") == "1"
 allow_neg_stock = settings.get("allow_negative_stock", "0") == "1"
+
+
+def build_theme_css(dark: bool) -> str:
+    """Return full Light/Dark CSS theme + premium sidebar styling."""
+    if dark:
+        v = {
+            "app_bg": "#0b1120",
+            "header_bg": "rgba(11, 17, 32, 0.92)",
+            "surface": "#111827",
+            "surface_2": "#1e293b",
+            "surface_hover": "#263449",
+            "border": "#263449",
+            "text": "#f1f5f9",
+            "text_soft": "#cbd5e1",
+            "muted": "#94a3b8",
+            "accent": "#14b8a6",
+            "accent_2": "#0d9488",
+            "accent_glow": "rgba(20, 184, 166, 0.28)",
+            "sb_bg": "linear-gradient(180deg, #0f172a 0%, #0b1120 100%)",
+            "sb_card": "linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #115e59 100%)",
+            "sb_pill_bg": "#1e293b",
+            "sb_pill_border": "#334155",
+            "banner_bg": "#422006",
+            "banner_border": "#92400e",
+            "banner_text": "#fde68a",
+            "shadow": "0 4px 20px rgba(0, 0, 0, 0.35)",
+            "sale_box_bg": "#042f2e",
+            "sale_box_border": "#0f766e",
+            "sale_box_text": "#5eead4",
+            "pur_box_bg": "#172554",
+            "pur_box_border": "#1d4ed8",
+            "pur_box_text": "#93c5fd",
+        }
+    else:
+        v = {
+            "app_bg": "#f4f7fb",
+            "header_bg": "rgba(244, 247, 251, 0.92)",
+            "surface": "#ffffff",
+            "surface_2": "#f1f5f9",
+            "surface_hover": "#e2e8f0",
+            "border": "#e2e8f0",
+            "text": "#0f172a",
+            "text_soft": "#334155",
+            "muted": "#64748b",
+            "accent": "#0f766e",
+            "accent_2": "#0d9488",
+            "accent_glow": "rgba(15, 118, 110, 0.20)",
+            "sb_bg": "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
+            "sb_card": "linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #14b8a6 100%)",
+            "sb_pill_bg": "#f1f5f9",
+            "sb_pill_border": "#e2e8f0",
+            "banner_bg": "#fef3c7",
+            "banner_border": "#fcd34d",
+            "banner_text": "#92400e",
+            "shadow": "0 4px 16px rgba(15, 23, 42, 0.06)",
+            "sale_box_bg": "#f0fdfa",
+            "sale_box_border": "#99f6e4",
+            "sale_box_text": "#0f766e",
+            "pur_box_bg": "#eff6ff",
+            "pur_box_border": "#bfdbfe",
+            "pur_box_text": "#1d4ed8",
+        }
+
+    return f"""
+<style>
+  :root {{
+    color-scheme: {'dark' if dark else 'light'};
+    --vd-bg: {v['app_bg']};
+    --vd-surface: {v['surface']};
+    --vd-surface-2: {v['surface_2']};
+    --vd-border: {v['border']};
+    --vd-text: {v['text']};
+    --vd-text-soft: {v['text_soft']};
+    --vd-muted: {v['muted']};
+    --vd-accent: {v['accent']};
+    --vd-shadow: {v['shadow']};
+  }}
+
+  /* ── Main Canvas & Header ── */
+  .stApp, [data-testid="stAppViewContainer"] {{
+    background: {v['app_bg']} !important;
+    color: {v['text']} !important;
+  }}
+  [data-testid="stHeader"] {{
+    background: {v['header_bg']} !important;
+    backdrop-filter: blur(8px);
+  }}
+  .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
+  .stApp p, .stApp label, .stApp li, .stApp span,
+  [data-testid="stMarkdownContainer"],
+  [data-testid="stWidgetLabel"] label p {{
+    color: {v['text']};
+  }}
+  [data-testid="stCaptionContainer"], .stApp small {{
+    color: {v['muted']} !important;
+  }}
+  hr {{
+    border-color: {v['border']} !important;
+  }}
+
+  /* ── Inputs, Selectboxes, Forms, Expanders & Tabs ── */
+  [data-testid="stForm"],
+  [data-testid="stExpander"] {{
+    background: {v['surface']} !important;
+    border: 1px solid {v['border']} !important;
+    border-radius: 14px !important;
+  }}
+  [data-testid="stExpander"] summary,
+  [data-testid="stExpander"] summary span {{
+    color: {v['text']} !important;
+  }}
+  .stTextInput input,
+  .stNumberInput input,
+  .stDateInput input,
+  .stTextArea textarea {{
+    background: {v['surface_2']} !important;
+    color: {v['text']} !important;
+    border: 1px solid {v['border']} !important;
+    border-radius: 10px !important;
+  }}
+  div[data-baseweb="select"] > div {{
+    background: {v['surface_2']} !important;
+    color: {v['text']} !important;
+    border: 1px solid {v['border']} !important;
+    border-radius: 10px !important;
+  }}
+  div[data-baseweb="select"] span,
+  div[data-baseweb="select"] input {{
+    color: {v['text']} !important;
+  }}
+  ul[role="listbox"], div[data-baseweb="popover"] > div {{
+    background: {v['surface']} !important;
+    color: {v['text']} !important;
+    border: 1px solid {v['border']} !important;
+  }}
+  li[role="option"] {{
+    color: {v['text']} !important;
+  }}
+  li[role="option"]:hover {{
+    background: {v['surface_hover']} !important;
+  }}
+  [data-testid="stMetric"] {{
+    background: {v['surface']};
+    border: 1px solid {v['border']};
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: {v['shadow']};
+  }}
+  [data-testid="stMetricLabel"] p {{
+    color: {v['muted']} !important;
+    font-weight: 600 !important;
+  }}
+  [data-testid="stMetricValue"] div {{
+    color: {v['text']} !important;
+    font-weight: 800 !important;
+  }}
+  [data-testid="stFileUploader"] section {{
+    background: {v['surface_2']} !important;
+    border: 1.5px dashed {v['border']} !important;
+    border-radius: 12px !important;
+  }}
+  button[data-baseweb="tab"] {{
+    color: {v['muted']} !important;
+    font-weight: 600 !important;
+  }}
+  button[data-baseweb="tab"][aria-selected="true"] {{
+    color: {v['accent']} !important;
+  }}
+
+  /* ── Premium Cards & Boxes ── */
+  .kpi-card {{
+    background: {v['surface']};
+    border-radius: 16px;
+    padding: 18px 20px;
+    border: 1px solid {v['border']};
+    border-left: 5px solid {v['accent']};
+    box-shadow: {v['shadow']};
+    margin-bottom: 12px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }}
+  .kpi-card:hover {{
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, {'0.45' if dark else '0.10'});
+  }}
+  .kpi-label {{
+    font-size: 11.5px;
+    font-weight: 700;
+    color: {v['muted']};
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }}
+  .kpi-value {{
+    font-size: 27px;
+    font-weight: 800;
+    color: {v['text']};
+    margin-top: 6px;
+    line-height: 1.15;
+  }}
+  .kpi-sub {{
+    font-size: 12.5px;
+    color: {v['text_soft']};
+    margin-top: 6px;
+  }}
+  .status-banner {{
+    background: {v['banner_bg']};
+    border: 1px solid {v['banner_border']};
+    color: {v['banner_text']};
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }}
+  .section-box {{
+    background: {v['surface']};
+    border: 1px solid {v['border']};
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    color: {v['text']};
+  }}
+  .sale-summary-box {{
+    background: {v['sale_box_bg']};
+    border: 1.5px solid {v['sale_box_border']};
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    color: {v['text']};
+  }}
+  .sale-summary-box .grand-row {{
+    color: {v['sale_box_text']};
+  }}
+  .pur-summary-box {{
+    background: {v['pur_box_bg']};
+    border: 1.5px solid {v['pur_box_border']};
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    color: {v['text']};
+  }}
+  .pur-summary-box .grand-row {{
+    color: {v['pur_box_text']};
+  }}
+
+  /* ── Buttons ── */
+  div.stButton > button,
+  div.stDownloadButton > button {{
+    border-radius: 11px !important;
+    font-weight: 600 !important;
+    transition: all 0.16s ease !important;
+  }}
+  div.stButton > button[kind="primary"],
+  div.stButton > button[kind="primary"] p,
+  div.stButton > button[kind="primary"] span,
+  div.stDownloadButton > button[kind="primary"],
+  div.stDownloadButton > button[kind="primary"] p,
+  div.stLinkButton > a[kind="primary"],
+  div.stLinkButton > a[kind="primary"] p {{
+    color: #ffffff !important;
+  }}
+  div.stButton > button[kind="secondary"] {{
+    background: {v['surface']} !important;
+    color: {v['text']} !important;
+    border: 1px solid {v['border']} !important;
+  }}
+  div.stButton > button[kind="secondary"]:hover {{
+    background: {v['surface_hover']} !important;
+    border-color: {v['accent']} !important;
+  }}
+  div.stFormSubmitButton > button {{
+    border-radius: 11px !important;
+    font-weight: 700 !important;
+  }}
+  div.stFormSubmitButton > button[kind="primary"],
+  div.stFormSubmitButton > button[kind="primary"] p,
+  div.stFormSubmitButton > button[kind="primary"] span {{
+    color: #ffffff !important;
+  }}
+  div.stLinkButton > a {{
+    border-radius: 11px !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+  }}
+
+  /* ── PREMIUM INTERACTIVE SIDEBAR ── */
+  @media (min-width: 768px) {{
+    section[data-testid="stSidebar"] {{
+      min-width: 295px !important;
+      max-width: 310px !important;
+    }}
+  }}
+  section[data-testid="stSidebar"] {{
+    background: {v['sb_bg']} !important;
+    border-right: 1px solid {v['border']} !important;
+    box-shadow: {v['shadow']};
+  }}
+  section[data-testid="stSidebar"] > div:first-child {{
+    padding: 1rem 0.95rem 1.4rem 0.95rem !important;
+  }}
+  .sb-brand {{
+    background: {v['sb_card']};
+    border-radius: 18px;
+    padding: 16px 16px 14px 16px;
+    color: #ffffff !important;
+    box-shadow: 0 8px 24px {v['accent_glow']};
+    margin-bottom: 12px;
+  }}
+  .sb-brand-row {{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }}
+  .sb-icon-tile {{
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }}
+  .sb-shop-name {{
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff !important;
+    line-height: 1.2;
+    word-break: break-word;
+  }}
+  .sb-shop-sub {{
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.85) !important;
+    margin-top: 2px;
+  }}
+  .sb-badges {{
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }}
+  .sb-badge {{
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff !important;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 99px;
+    letter-spacing: 0.02em;
+  }}
+  .sb-stats-row {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }}
+  .sb-stat-pill {{
+    background: {v['sb_pill_bg']};
+    border: 1px solid {v['sb_pill_border']};
+    border-radius: 12px;
+    padding: 9px 10px;
+    text-align: left;
+  }}
+  .sb-stat-lbl {{
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: {v['muted']} !important;
+  }}
+  .sb-stat-val {{
+    font-size: 15px;
+    font-weight: 800;
+    color: {v['text']} !important;
+    margin-top: 2px;
+  }}
+  .sb-section-lbl {{
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: {v['muted']} !important;
+    margin: 12px 4px 6px 4px;
+  }}
+  /* Spacious left-aligned interactive nav buttons */
+  section[data-testid="stSidebar"] div.stButton > button {{
+    min-height: 44px !important;
+    padding: 0.45rem 0.9rem !important;
+    font-size: 14.5px !important;
+    border-radius: 12px !important;
+    margin-bottom: 3px !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }}
+  section[data-testid="stSidebar"] div.stButton > button p {{
+    font-size: 14.5px !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+  }}
+  section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 5px 14px {v['accent_glow']} !important;
+  }}
+  section[data-testid="stSidebar"] div.stButton > button[kind="primary"] p {{
+    color: #ffffff !important;
+    font-weight: 700 !important;
+  }}
+  section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: {v['text_soft']} !important;
+  }}
+  section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {{
+    background: {v['sb_pill_bg']} !important;
+    border-color: {v['border']} !important;
+    transform: translateX(3px);
+  }}
+  /* Theme toggle buttons centered */
+  section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"] div.stButton > button {{
+    justify-content: center !important;
+    text-align: center !important;
+    min-height: 38px !important;
+    font-size: 13px !important;
+  }}
+  .sb-footer-note {{
+    background: {v['sb_pill_bg']};
+    border: 1px solid {v['sb_pill_border']};
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: {v['muted']} !important;
+    margin-top: 12px;
+  }}
+</style>
+"""
+
+
+def style_plotly(fig: go.Figure, dark: bool) -> go.Figure:
+    """Apply consistent Light/Dark styling to Plotly charts."""
+    font_color = "#e2e8f0" if dark else "#1e293b"
+    grid_color = "rgba(148, 163, 184, 0.16)" if dark else "rgba(100, 116, 139, 0.16)"
+    fig.update_layout(
+        template="plotly_dark" if dark else "plotly_white",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color=font_color, family="sans-serif"),
+        xaxis=dict(gridcolor=grid_color),
+        yaxis=dict(gridcolor=grid_color),
+    )
+    return fig
+
+
+st.markdown(build_theme_css(is_dark), unsafe_allow_html=True)
 
 
 def kpi_card(label: str, value: str, sub: str = "", color: str = "#0f766e") -> None:
@@ -158,60 +559,126 @@ if settings.get("pin_enabled") == "1" and settings.get("pin_hash") and not st.se
     st.stop()
 
 
-# ── SIDEBAR NAVIGATION ────────────────────────────────────────────────────────
+# ── PREMIUM INTERACTIVE SIDEBAR ───────────────────────────────────────────────
 
-NAV_KEYS = [
-    "home",
-    "billing",
-    "purchase",
-    "stock",
-    "khata",
-    "expenses",
-    "reports",
-    "settings",
+fy_label, _, _ = get_financial_year()
+_today_iso = date.today().isoformat()
+_sb_today_sales_df = db.get_sales_df(_today_iso, _today_iso)
+_sb_today_total = float(_sb_today_sales_df["total_amount"].sum()) if not _sb_today_sales_df.empty else 0.0
+_sb_prods_df = db.list_products()
+_sb_low_count = int((_sb_prods_df["stock_qty"] <= _sb_prods_df["low_stock_limit"]).sum()) if not _sb_prods_df.empty else 0
+_cart_count = len(st.session_state["sale_cart"])
+_pur_cart_count = len(st.session_state["pur_cart"])
+
+NAV_SECTIONS = [
+    (
+        "DAILY OPERATIONS" if lang == "en" else "ROZANA KAAM",
+        [
+            ("home", f"🏠  {t(lang, 'nav_home')}"),
+            ("billing", f"🧾  {t(lang, 'nav_billing')}" + (f"  •  {_cart_count}" if _cart_count else "")),
+            ("purchase", f"📦  {t(lang, 'nav_purchase')}" + (f"  •  {_pur_cart_count}" if _pur_cart_count else "")),
+        ],
+    ),
+    (
+        "RECORDS & MONEY" if lang == "en" else "STOCK AUR HISAAB",
+        [
+            ("stock", f"📋  {t(lang, 'nav_stock')}" + (f"  •  {_sb_low_count}!" if _sb_low_count else "")),
+            ("khata", f"📒  {t(lang, 'nav_khata')}"),
+            ("expenses", f"💸  {t(lang, 'nav_expenses')}"),
+        ],
+    ),
+    (
+        "INSIGHTS & SYSTEM" if lang == "en" else "REPORTS AUR SETTINGS",
+        [
+            ("reports", f"📊  {t(lang, 'nav_reports')}"),
+            ("settings", f"⚙️  {t(lang, 'nav_settings')}"),
+        ],
+    ),
 ]
-NAV_LABELS = {
-    "home": f"🏠  {t(lang, 'nav_home')}",
-    "billing": f"🧾  {t(lang, 'nav_billing')}",
-    "purchase": f"📦  {t(lang, 'nav_purchase')}",
-    "stock": f"📋  {t(lang, 'nav_stock')}",
-    "khata": f"📒  {t(lang, 'nav_khata')}",
-    "expenses": f"💸  {t(lang, 'nav_expenses')}",
-    "reports": f"📊  {t(lang, 'nav_reports')}",
-    "settings": f"⚙️  {t(lang, 'nav_settings')}",
-}
 
 with st.sidebar:
-    st.markdown(f"## 🏪 {settings.get('shop_name') or 'VyaparDesk'}")
-    st.caption(t(lang, "app_subtitle"))
-    st.divider()
-
-    cur_idx = NAV_KEYS.index(st.session_state["nav_page"]) if st.session_state["nav_page"] in NAV_KEYS else 0
-    chosen = st.radio(
-        "Menu",
-        options=NAV_KEYS,
-        index=cur_idx,
-        format_func=lambda k: NAV_LABELS[k],
-        label_visibility="collapsed",
+    # Branded Shop Header Card
+    _shop_display = html.escape(settings.get("shop_name") or "Apna business")
+    _sub_display = html.escape(t(lang, "app_subtitle"))
+    st.markdown(
+        f"""
+        <div class="sb-brand">
+          <div class="sb-brand-row">
+            <div class="sb-icon-tile">🏪</div>
+            <div>
+              <div class="sb-shop-name">{_shop_display}</div>
+              <div class="sb-shop-sub">{_sub_display}</div>
+            </div>
+          </div>
+          <div class="sb-badges">
+            <span class="sb-badge">📅 {html.escape(fy_label)}</span>
+            <span class="sb-badge">{html.escape(fmt_date(date.today()))}</span>
+          </div>
+        </div>
+        <div class="sb-stats-row">
+          <div class="sb-stat-pill">
+            <div class="sb-stat-lbl">{'Today Sales' if lang == 'en' else 'Aaj ki Bikri'}</div>
+            <div class="sb-stat-val">{html.escape(format_inr_short(_sb_today_total))}</div>
+          </div>
+          <div class="sb-stat-pill">
+            <div class="sb-stat-lbl">{'Stock Alerts' if lang == 'en' else 'Maal Alert'}</div>
+            <div class="sb-stat-val" style="color:{'#f59e0b' if _sb_low_count else '#10b981'} !important;">
+              {f'⚠️ {_sb_low_count} Low' if _sb_low_count else '✅ All OK'}
+            </div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
-    if chosen != st.session_state["nav_page"]:
-        st.session_state["nav_page"] = chosen
-        st.rerun()
 
-    st.divider()
+    # Interactive Grouped Navigation Buttons
+    for section_title, items in NAV_SECTIONS:
+        st.markdown(f"<div class='sb-section-lbl'>{html.escape(section_title)}</div>", unsafe_allow_html=True)
+        for key, label in items:
+            is_active = st.session_state["nav_page"] == key
+            if st.button(
+                label,
+                key=f"sb_nav_{key}",
+                type="primary" if is_active else "secondary",
+                use_container_width=True,
+            ):
+                if not is_active:
+                    st.session_state["nav_page"] = key
+                    st.rerun()
+
+    # Theme Mode Switcher (Dark / Light)
+    st.markdown(
+        f"<div class='sb-section-lbl' style='margin-top:16px;'>{'APPEARANCE' if lang == 'en' else 'DISPLAY MODE'}</div>",
+        unsafe_allow_html=True,
+    )
+    tm1, tm2 = st.columns(2)
+    with tm1:
+        if st.button("☀️ Light", key="sb_theme_light", type="primary" if not is_dark else "secondary", use_container_width=True):
+            if is_dark:
+                db.update_settings({"theme_mode": "light"})
+                st.rerun()
+    with tm2:
+        if st.button("🌙 Dark", key="sb_theme_dark", type="primary" if is_dark else "secondary", use_container_width=True):
+            if not is_dark:
+                db.update_settings({"theme_mode": "dark"})
+                st.rerun()
+
+    # Language Selector
     lang_choice = st.selectbox(
         "🌐 Language / भाषा",
         options=["en", "hi"],
         index=0 if lang == "en" else 1,
         format_func=lambda x: "English" if x == "en" else "English + Hinglish",
+        key="sb_lang_select",
     )
     if lang_choice != lang:
         db.update_settings({"language": lang_choice})
         st.rerun()
 
-    fy_label, _, _ = get_financial_year()
-    st.caption(f"📅 **{fy_label}**  |  {fmt_date(date.today())}")
-    st.caption(t(lang, "cloud_note"))
+    st.markdown(
+        f"<div class='sb-footer-note'>💡 {html.escape(t(lang, 'cloud_note'))}</div>",
+        unsafe_allow_html=True,
+    )
 
 if settings.get("is_demo_data") == "1":
     st.markdown(f"<div class='status-banner'>ℹ️ {t(lang, 'demo_banner')}</div>", unsafe_allow_html=True)
@@ -324,7 +791,7 @@ if page == "home":
         fig.add_trace(go.Bar(x=daily["sale_date"], y=daily["Sales"], name="Sales (₹)", marker_color="#0f766e", opacity=0.85))
         fig.add_trace(go.Scatter(x=daily["sale_date"], y=daily["Gross_Profit"], name="Gross Profit (₹)", mode="lines+markers", line=dict(color="#f59e0b", width=2.5)))
         fig.update_layout(height=290, margin=dict(l=10, r=10, t=20, b=10), yaxis_title="₹", xaxis_title="")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(style_plotly(fig, is_dark), use_container_width=True)
     else:
         st.info(t(lang, "no_data"))
 
@@ -462,12 +929,12 @@ elif page == "billing":
 
         st.markdown(
             f"""
-            <div class="section-box" style="background:#f0fdfa;border-color:#99f6e4;">
+            <div class="sale-summary-box">
               <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Subtotal:</span><span>{format_inr(sub_p, 2)}</span></div>
               <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Discount:</span><span>-{format_inr(disc_p, 2)}</span></div>
               {f'<div style="display:flex;justify-content:space-between;font-size:13px;"><span>GST:</span><span>{format_inr(gst_p, 2)}</span></div>' if gst_on else ''}
-              <hr style="margin:8px 0;border-color:#99f6e4;"/>
-              <div style="display:flex;justify-content:space-between;font-size:20px;font-weight:800;color:#0f766e;"><span>Grand Total:</span><span>{format_inr(grand_p, 2)}</span></div>
+              <hr style="margin:8px 0;"/>
+              <div class="grand-row" style="display:flex;justify-content:space-between;font-size:20px;font-weight:800;"><span>Grand Total:</span><span>{format_inr(grand_p, 2)}</span></div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -647,11 +1114,11 @@ elif page == "purchase":
 
         st.markdown(
             f"""
-            <div class="section-box" style="background:#eff6ff;border-color:#bfdbfe;">
+            <div class="pur-summary-box">
               <div style="display:flex;justify-content:space-between;font-size:13px;"><span>Subtotal:</span><span>{format_inr(p_sub, 2)}</span></div>
               {f'<div style="display:flex;justify-content:space-between;font-size:13px;"><span>Input GST:</span><span>{format_inr(p_gst, 2)}</span></div>' if pur_gst_on else ''}
-              <hr style="margin:8px 0;border-color:#bfdbfe;"/>
-              <div style="display:flex;justify-content:space-between;font-size:20px;font-weight:800;color:#1d4ed8;"><span>Total Purchase:</span><span>{format_inr(p_grand, 2)}</span></div>
+              <hr style="margin:8px 0;"/>
+              <div class="grand-row" style="display:flex;justify-content:space-between;font-size:20px;font-weight:800;"><span>Total Purchase:</span><span>{format_inr(p_grand, 2)}</span></div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1058,7 +1525,7 @@ elif page == "reports":
             fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Expenses"], name="Expenses (₹)", marker_color="#ef4444"))
             fig_m.add_trace(go.Scatter(x=m_agg["month"], y=m_agg["Net_Profit"], name="Net Profit (₹)", mode="lines+markers", line=dict(color="#2563eb", width=3)))
             fig_m.update_layout(barmode="group", height=320, margin=dict(l=10, r=10, t=20, b=10), yaxis_title="₹")
-            st.plotly_chart(fig_m, use_container_width=True)
+            st.plotly_chart(style_plotly(fig_m, is_dark), use_container_width=True)
 
             c_p1, c_p2 = st.columns(2)
             with c_p1:
@@ -1066,7 +1533,7 @@ elif page == "reports":
                 pm_agg = active_sales.groupby("payment_mode", as_index=False)["total_amount"].sum()
                 fig_pm = px.pie(pm_agg, values="total_amount", names="payment_mode", hole=0.45, color_discrete_sequence=px.colors.qualitative.Set2)
                 fig_pm.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10))
-                st.plotly_chart(fig_pm, use_container_width=True)
+                st.plotly_chart(style_plotly(fig_pm, is_dark), use_container_width=True)
 
             with c_p2:
                 st.subheader(t(lang, "top_items_title"))

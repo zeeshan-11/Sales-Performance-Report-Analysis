@@ -29,6 +29,7 @@ DEFAULT_SETTINGS: dict[str, str] = {
     "gstin": "08ABCPS1234K1Z5",
     "state_name": "Rajasthan",
     "language": "en",
+    "theme_mode": "light",
     "pin_enabled": "0",
     "pin_hash": "",
     "invoice_prefix": "INV",
