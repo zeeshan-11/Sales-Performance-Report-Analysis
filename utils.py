@@ -289,7 +289,7 @@ def generate_receipt_html(
         )
 
     due = float(sale.get("due_amount") or 0)
-    due_color = "#b91c1c" if due > 0.01 else "#15803d"
+    due_color = "#b91c1c" if due > 0.01 else "#b8860b"
     due_label = "Balance Due (Udhar)" if due > 0.01 else "Payment Status"
     due_value = format_inr(due, 2) if due > 0.01 else "PAID"
     watermark = (
@@ -313,9 +313,9 @@ def generate_receipt_html(
 <style>
   body {{ font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background:#f8fafc; color:#0f172a; margin:0; padding:16px; }}
   .invoice {{ max-width:740px; margin:0 auto; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:24px; box-shadow:0 2px 8px rgba(15,23,42,0.06); }}
-  .header {{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; border-bottom:2px solid #0f766e; padding-bottom:14px; margin-bottom:16px; }}
-  .shop-name {{ font-size:22px; font-weight:800; color:#0f172a; margin:0 0 4px; }}
-  .badge {{ background:#ccfbf1; color:#0f766e; font-weight:700; font-size:12px; padding:4px 10px; border-radius:99px; display:inline-block; }}
+  .header {{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; border-bottom:3px solid #c9a227; padding-bottom:14px; margin-bottom:16px; }}
+  .shop-name {{ font-size:22px; font-weight:800; color:#18181b; margin:0 0 4px; }}
+  .badge {{ background:#27272a; color:#f3d37a; font-weight:700; font-size:12px; padding:4px 10px; border-radius:99px; display:inline-block; }}
   .meta {{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; background:#f8fafc; padding:12px; border-radius:8px; font-size:13px; margin-bottom:16px; }}
   table {{ width:100%; border-collapse:collapse; font-size:13px; }}
   th {{ background:#f1f5f9; color:#334155; text-align:left; padding:9px 8px; border-bottom:1px solid #cbd5e1; }}
@@ -324,7 +324,7 @@ def generate_receipt_html(
   .totals td {{ border:none; padding:5px 8px; font-size:14px; }}
   .grand td {{ border-top:2px solid #0f172a; font-size:17px; font-weight:800; padding-top:8px; }}
   .footer {{ margin-top:24px; padding-top:12px; border-top:1px dashed #cbd5e1; font-size:12px; color:#64748b; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
-  .print-btn {{ background:#0f766e; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:600; cursor:pointer; margin-bottom:12px; }}
+  .print-btn {{ background:#27272a; color:#f3d37a; border:1px solid #c9a227; padding:10px 18px; border-radius:8px; font-weight:700; cursor:pointer; margin-bottom:12px; }}
   @media print {{ body {{ background:#fff; padding:0; }} .invoice {{ border:none; box-shadow:none; }} .print-btn {{ display:none; }} }}
 </style>
 </head>

@@ -72,61 +72,63 @@ def build_theme_css(dark: bool) -> str:
     """Return full Light/Dark CSS theme + premium sidebar styling."""
     if dark:
         v = {
-            "app_bg": "#0b1120",
-            "header_bg": "rgba(11, 17, 32, 0.92)",
-            "surface": "#111827",
-            "surface_2": "#1e293b",
-            "surface_hover": "#263449",
-            "border": "#263449",
-            "text": "#f1f5f9",
-            "text_soft": "#cbd5e1",
-            "muted": "#94a3b8",
-            "accent": "#14b8a6",
-            "accent_2": "#0d9488",
-            "accent_glow": "rgba(20, 184, 166, 0.28)",
-            "sb_bg": "linear-gradient(180deg, #0f172a 0%, #0b1120 100%)",
-            "sb_card": "linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #115e59 100%)",
-            "sb_pill_bg": "#1e293b",
-            "sb_pill_border": "#334155",
-            "banner_bg": "#422006",
-            "banner_border": "#92400e",
-            "banner_text": "#fde68a",
-            "shadow": "0 4px 20px rgba(0, 0, 0, 0.35)",
-            "sale_box_bg": "#042f2e",
-            "sale_box_border": "#0f766e",
-            "sale_box_text": "#5eead4",
-            "pur_box_bg": "#172554",
-            "pur_box_border": "#1d4ed8",
-            "pur_box_text": "#93c5fd",
+            "app_bg": "#121316",
+            "header_bg": "rgba(18, 19, 22, 0.92)",
+            "surface": "#1c1d22",
+            "surface_2": "#262830",
+            "surface_hover": "#323540",
+            "border": "#343640",
+            "text": "#f5f5f4",
+            "text_soft": "#d4d4d8",
+            "muted": "#a1a1aa",
+            "accent": "#d4af37",
+            "accent_2": "#b8860b",
+            "accent_glow": "rgba(212, 175, 55, 0.28)",
+            "sb_bg": "linear-gradient(180deg, #18191d 0%, #111215 100%)",
+            "sb_card": "linear-gradient(135deg, #27272a 0%, #1f2024 60%, #18181b 100%)",
+            "sb_card_border": "1px solid rgba(212, 175, 55, 0.55)",
+            "sb_pill_bg": "#23242b",
+            "sb_pill_border": "#343640",
+            "banner_bg": "#2c2411",
+            "banner_border": "#a17d1f",
+            "banner_text": "#f3d37a",
+            "shadow": "0 4px 20px rgba(0, 0, 0, 0.42)",
+            "sale_box_bg": "#221f14",
+            "sale_box_border": "#c9a227",
+            "sale_box_text": "#f3d37a",
+            "pur_box_bg": "#23242b",
+            "pur_box_border": "#71717a",
+            "pur_box_text": "#e4e4e7",
         }
     else:
         v = {
-            "app_bg": "#f4f7fb",
-            "header_bg": "rgba(244, 247, 251, 0.92)",
+            "app_bg": "#f5f4f0",
+            "header_bg": "rgba(245, 244, 240, 0.92)",
             "surface": "#ffffff",
-            "surface_2": "#f1f5f9",
-            "surface_hover": "#e2e8f0",
-            "border": "#e2e8f0",
-            "text": "#0f172a",
-            "text_soft": "#334155",
-            "muted": "#64748b",
-            "accent": "#0f766e",
-            "accent_2": "#0d9488",
-            "accent_glow": "rgba(15, 118, 110, 0.20)",
-            "sb_bg": "linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
-            "sb_card": "linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #14b8a6 100%)",
-            "sb_pill_bg": "#f1f5f9",
-            "sb_pill_border": "#e2e8f0",
-            "banner_bg": "#fef3c7",
-            "banner_border": "#fcd34d",
-            "banner_text": "#92400e",
-            "shadow": "0 4px 16px rgba(15, 23, 42, 0.06)",
-            "sale_box_bg": "#f0fdfa",
-            "sale_box_border": "#99f6e4",
-            "sale_box_text": "#0f766e",
-            "pur_box_bg": "#eff6ff",
-            "pur_box_border": "#bfdbfe",
-            "pur_box_text": "#1d4ed8",
+            "surface_2": "#f1f0eb",
+            "surface_hover": "#e7e5dd",
+            "border": "#e2e0d6",
+            "text": "#18181b",
+            "text_soft": "#3f3f46",
+            "muted": "#71717a",
+            "accent": "#b8860b",
+            "accent_2": "#996f0a",
+            "accent_glow": "rgba(184, 134, 11, 0.24)",
+            "sb_bg": "linear-gradient(180deg, #fafaf7 0%, #f1f0eb 100%)",
+            "sb_card": "linear-gradient(135deg, #27272a 0%, #323238 60%, #18181b 100%)",
+            "sb_card_border": "1px solid rgba(212, 175, 55, 0.65)",
+            "sb_pill_bg": "#ffffff",
+            "sb_pill_border": "#e2e0d6",
+            "banner_bg": "#fbf3d5",
+            "banner_border": "#d4af37",
+            "banner_text": "#713f12",
+            "shadow": "0 4px 16px rgba(24, 24, 27, 0.07)",
+            "sale_box_bg": "#fbf6e3",
+            "sale_box_border": "#d4af37",
+            "sale_box_text": "#856404",
+            "pur_box_bg": "#f4f4f5",
+            "pur_box_border": "#a1a1aa",
+            "pur_box_text": "#27272a",
         }
 
     return f"""
@@ -324,7 +326,14 @@ def build_theme_css(dark: bool) -> str:
   div.stDownloadButton > button[kind="primary"] p,
   div.stLinkButton > a[kind="primary"],
   div.stLinkButton > a[kind="primary"] p {{
-    color: #ffffff !important;
+    color: #18181b !important;
+  }}
+  div.stButton > button[kind="primary"],
+  div.stDownloadButton > button[kind="primary"],
+  div.stLinkButton > a[kind="primary"] {{
+    background: linear-gradient(135deg, #e0bc4a 0%, #c9a227 100%) !important;
+    border: 1px solid #b8860b !important;
+    box-shadow: 0 3px 12px {v['accent_glow']} !important;
   }}
   div.stButton > button[kind="secondary"] {{
     background: {v['surface']} !important;
@@ -342,7 +351,11 @@ def build_theme_css(dark: bool) -> str:
   div.stFormSubmitButton > button[kind="primary"],
   div.stFormSubmitButton > button[kind="primary"] p,
   div.stFormSubmitButton > button[kind="primary"] span {{
-    color: #ffffff !important;
+    color: #18181b !important;
+  }}
+  div.stFormSubmitButton > button[kind="primary"] {{
+    background: linear-gradient(135deg, #e0bc4a 0%, #c9a227 100%) !important;
+    border: 1px solid #b8860b !important;
   }}
   div.stLinkButton > a {{
     border-radius: 11px !important;
@@ -386,9 +399,10 @@ def build_theme_css(dark: bool) -> str:
   }}
   .sb-brand {{
     background: {v['sb_card']};
+    border: {v['sb_card_border']};
     border-radius: 18px;
     padding: 16px 16px 14px 16px;
-    color: #ffffff !important;
+    color: #f3d37a !important;
     box-shadow: 0 8px 24px {v['accent_glow']};
     margin-bottom: 12px;
   }}
@@ -485,14 +499,14 @@ def build_theme_css(dark: bool) -> str:
     margin: 0 !important;
   }}
   section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {{
-    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%) !important;
-    border: none !important;
-    color: #ffffff !important;
+    background: linear-gradient(135deg, #e0bc4a 0%, #c9a227 100%) !important;
+    border: 1px solid #b8860b !important;
+    color: #18181b !important;
     box-shadow: 0 5px 14px {v['accent_glow']} !important;
   }}
   section[data-testid="stSidebar"] div.stButton > button[kind="primary"] p {{
-    color: #ffffff !important;
-    font-weight: 700 !important;
+    color: #18181b !important;
+    font-weight: 800 !important;
   }}
   section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {{
     background: transparent !important;
@@ -543,7 +557,7 @@ def style_plotly(fig: go.Figure, dark: bool) -> go.Figure:
 st.markdown(build_theme_css(is_dark), unsafe_allow_html=True)
 
 
-def kpi_card(label: str, value: str, sub: str = "", color: str = "#0f766e") -> None:
+def kpi_card(label: str, value: str, sub: str = "", color: str = "#c9a227") -> None:
     st.markdown(
         f"""
         <div class="kpi-card" style="border-left-color:{html.escape(color)};">
@@ -641,7 +655,7 @@ with st.sidebar:
           </div>
           <div class="sb-stat-pill">
             <div class="sb-stat-lbl">{'Stock Alerts' if lang == 'en' else 'Maal Alert'}</div>
-            <div class="sb-stat-val" style="color:{'#f59e0b' if _sb_low_count else '#10b981'} !important;">
+            <div class="sb-stat-val" style="color:{'#d97706' if _sb_low_count else '#d4af37'} !important;">
               {f'⚠️ {_sb_low_count} Low' if _sb_low_count else '✅ All OK'}
             </div>
           </div>
@@ -749,23 +763,23 @@ if page == "home":
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        kpi_card(t(lang, "today_sales"), format_inr(cashbook["total_sales"]), f"{cashbook['bill_count']} {t(lang, 'bills')} | UPI: {format_inr(cashbook['upi_sales'])}", "#0f766e")
+        kpi_card(t(lang, "today_sales"), format_inr(cashbook["total_sales"]), f"{cashbook['bill_count']} {t(lang, 'bills')} | UPI: {format_inr(cashbook['upi_sales'])}", "#d4af37")
     with c2:
-        kpi_card(t(lang, "today_profit"), format_inr(cashbook["net_profit"]), f"Expenses: {format_inr(cashbook['total_expenses'])}", "#16a34a" if cashbook["net_profit"] >= 0 else "#dc2626")
+        kpi_card(t(lang, "today_profit"), format_inr(cashbook["net_profit"]), f"Expenses: {format_inr(cashbook['total_expenses'])}", "#c9a227" if cashbook["net_profit"] >= 0 else "#dc2626")
     with c3:
-        kpi_card(t(lang, "month_sales"), format_inr(month_rev), f"{len(m_sales)} {t(lang, 'bills')} | {t(lang, 'month_profit')}: {format_inr(month_net)}", "#2563eb")
+        kpi_card(t(lang, "month_sales"), format_inr(month_rev), f"{len(m_sales)} {t(lang, 'bills')} | {t(lang, 'month_profit')}: {format_inr(month_net)}", "#52525b")
     with c4:
-        kpi_card(t(lang, "cash_in_drawer"), format_inr(cashbook["expected_cash"]), f"Opening: {format_inr(cashbook['opening_cash'])}", "#7c3aed")
+        kpi_card(t(lang, "cash_in_drawer"), format_inr(cashbook["expected_cash"]), f"Opening: {format_inr(cashbook['opening_cash'])}", "#a17d1f")
 
     c5, c6, c7, c8 = st.columns(4)
     with c5:
-        kpi_card(t(lang, "stock_value"), format_inr(stock_val), f"{len(prods)} items in catalog", "#0284c7")
+        kpi_card(t(lang, "stock_value"), format_inr(stock_val), f"{len(prods)} items in catalog", "#3f3f46")
     with c6:
-        kpi_card(t(lang, "low_stock_alert"), f"{len(low_stock_df)} items", "Restock soon", "#d97706" if len(low_stock_df) else "#16a34a")
+        kpi_card(t(lang, "low_stock_alert"), f"{len(low_stock_df)} items", "Restock soon", "#d97706" if len(low_stock_df) else "#d4af37")
     with c7:
-        kpi_card(t(lang, "customer_due"), format_inr(tot_cust_due), "Pending from customers", "#dc2626" if tot_cust_due > 0 else "#16a34a")
+        kpi_card(t(lang, "customer_due"), format_inr(tot_cust_due), "Pending from customers", "#dc2626" if tot_cust_due > 0 else "#d4af37")
     with c8:
-        kpi_card(t(lang, "supplier_due"), format_inr(tot_supp_due), "Payable to suppliers", "#ea580c" if tot_supp_due > 0 else "#16a34a")
+        kpi_card(t(lang, "supplier_due"), format_inr(tot_supp_due), "Payable to suppliers", "#71717a" if tot_supp_due > 0 else "#d4af37")
 
     st.divider()
 
@@ -807,8 +821,8 @@ if page == "home":
             .sort_values("sale_date")
         )
         fig = go.Figure()
-        fig.add_trace(go.Bar(x=daily["sale_date"], y=daily["Sales"], name="Sales (₹)", marker_color="#0f766e", opacity=0.85))
-        fig.add_trace(go.Scatter(x=daily["sale_date"], y=daily["Gross_Profit"], name="Gross Profit (₹)", mode="lines+markers", line=dict(color="#f59e0b", width=2.5)))
+        fig.add_trace(go.Bar(x=daily["sale_date"], y=daily["Sales"], name="Sales (₹)", marker_color="#d4af37" if is_dark else "#c9a227", opacity=0.92))
+        fig.add_trace(go.Scatter(x=daily["sale_date"], y=daily["Gross_Profit"], name="Gross Profit (₹)", mode="lines+markers", line=dict(color="#e4e4e7" if is_dark else "#27272a", width=2.5)))
         fig.update_layout(height=290, margin=dict(l=10, r=10, t=20, b=10), yaxis_title="₹", xaxis_title="")
         st.plotly_chart(style_plotly(fig, is_dark), use_container_width=True)
     else:
@@ -1363,7 +1377,7 @@ elif page == "khata":
                 st.info("No parties added yet.")
             else:
                 tot_due = float(bal_df.loc[bal_df["balance_due"] > 0, "balance_due"].sum())
-                kpi_card(title_lbl, format_inr(tot_due, 2), f"{len(bal_df)} total {ptype}s", "#dc2626" if tot_due > 0 else "#16a34a")
+                kpi_card(title_lbl, format_inr(tot_due, 2), f"{len(bal_df)} total {ptype}s", "#dc2626" if tot_due > 0 else "#d4af37")
 
                 st.dataframe(
                     bal_df[["name", "phone", "total_business", "payments_settled", "balance_due"]],
@@ -1540,9 +1554,9 @@ elif page == "reports":
             m_agg["Net_Profit"] = m_agg["Gross_Profit"] - m_agg["Expenses"]
 
             fig_m = go.Figure()
-            fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Sales"], name="Sales (₹)", marker_color="#0f766e"))
-            fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Expenses"], name="Expenses (₹)", marker_color="#ef4444"))
-            fig_m.add_trace(go.Scatter(x=m_agg["month"], y=m_agg["Net_Profit"], name="Net Profit (₹)", mode="lines+markers", line=dict(color="#2563eb", width=3)))
+            fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Sales"], name="Sales (₹)", marker_color="#d4af37" if is_dark else "#c9a227"))
+            fig_m.add_trace(go.Bar(x=m_agg["month"], y=m_agg["Expenses"], name="Expenses (₹)", marker_color="#dc2626"))
+            fig_m.add_trace(go.Scatter(x=m_agg["month"], y=m_agg["Net_Profit"], name="Net Profit (₹)", mode="lines+markers", line=dict(color="#e4e4e7" if is_dark else "#27272a", width=3)))
             fig_m.update_layout(barmode="group", height=320, margin=dict(l=10, r=10, t=20, b=10), yaxis_title="₹")
             st.plotly_chart(style_plotly(fig_m, is_dark), use_container_width=True)
 
@@ -1550,7 +1564,8 @@ elif page == "reports":
             with c_p1:
                 st.subheader("Payment Mode Split")
                 pm_agg = active_sales.groupby("payment_mode", as_index=False)["total_amount"].sum()
-                fig_pm = px.pie(pm_agg, values="total_amount", names="payment_mode", hole=0.45, color_discrete_sequence=px.colors.qualitative.Set2)
+                gold_palette = ["#d4af37", "#3f3f46", "#f0d379", "#71717a", "#996f0a", "#a1a1aa"]
+                fig_pm = px.pie(pm_agg, values="total_amount", names="payment_mode", hole=0.45, color_discrete_sequence=gold_palette)
                 fig_pm.update_layout(height=280, margin=dict(l=10, r=10, t=10, b=10))
                 st.plotly_chart(style_plotly(fig_pm, is_dark), use_container_width=True)
 
